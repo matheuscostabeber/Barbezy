@@ -96,16 +96,24 @@
 - **Trade-off**: Execução mais lenta que Claude escrevendo tudo.
 - **Scope**: tasks.md, execução
 - **Date**: 2026-11-26
+- **Status**: superseded by AD-013
+
+### AD-013
+- **Decision**: Claude escreve todo o código e explica cada parte; o usuário revisa. O usuário escreve à mão só quando sinalizar, task a task. A Fase 0 (T1-T2, pasta `learning/`) foi removida; a execução começa na T3.
+- **Reason**: Decisão do usuário em 2026-11-29: "Na maioria das vezes eu não irei fazer o código na mão. Você irá fazer o código e irá me explicar cada parte e eu irei revisar. Quando eu quiser escrever o código na mão, eu vou sinalizar. E eu quero pular essa parte de learning."
+- **Trade-off**: O aprendizado vem da leitura e da revisão, não da escrita; cada task termina com a explicação das partes importantes.
+- **Scope**: tasks.md, execução
+- **Date**: 2026-11-29
 - **Status**: active
 
 ## Handoff
 
 - **Feature**: `.specs/features/mvp`
-- **Phase / Task**: Specs reescritos em 2026-11-26 para FastAPI + React/Vite, dev solo, VPS Hostinger e MVP reduzido. Spec e tasks aprovados pelo usuário em 2026-11-27 ("eu aprovo").
+- **Phase / Task**: Spec e tasks aprovados em 2026-11-27. Fase 0 removida em 2026-11-29 (AD-013). Próxima task: T3.
 - **Completed**: none (nenhuma task de código)
 - **In-progress** (file:line): none
-- **Next step**: T1 (mini-projeto FastAPI). Em paralelo, o usuário compra a VPS Hostinger e o domínio (necessários na T10).
+- **Next step**: T3 (esqueleto do repositório + Makefile). Antes, instalar `make` e `pnpm`; em paralelo, o usuário compra a VPS Hostinger e o domínio (necessários na T10).
 - **Blockers**: none
 - **Uncommitted files**: none
-- **Branch**: `docs/stack-fastapi` (repo github.com/matheuscostabeber/Barbezy)
+- **Branch**: `feat/1-fundacao` (saiu de `docs/stack-fastapi`, ainda sem merge na `main`; repo github.com/matheuscostabeber/Barbezy)
 - **System design (FigCraft)**: página "System design" atualizada em 2026-11-29 para a stack e o escopo de 2026-11-26.

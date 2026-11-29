@@ -110,7 +110,6 @@ barbezy/
 │   │   ├── styles/tokens.css   tokens do FigCraft no @theme do Tailwind
 │   │   └── features/           publico, agendar, auth, conta, painel
 │   └── e2e/                    Playwright
-├── learning/                   mini-projetos da Fase 0 (não vão para produção)
 ├── infra/
 │   ├── docker-compose.yml      local: postgres, redis, mailpit
 │   ├── docker-compose.prod.yml VPS: caddy, api, worker, redis, postgres, backup
@@ -313,7 +312,7 @@ Tabela fechada de transições (AGD-09). Toda transição passa por `transiciona
 | Concern | Location | Impact | Mitigation |
 | --- | --- | --- | --- |
 | Primeiro contato com FastAPI e login feito à mão | `modules/auth` | Falha de segurança expõe contas | Testes de cada ataque conhecido (força bruta, OTP reutilizado, sessão revogada, fixação de sessão); `/security-review` antes do lançamento (T65) |
-| SQLAlchemy assíncrono: carregar relação fora da sessão gera `MissingGreenlet` | todo o backend | Erros confusos para quem está aprendendo | `expire_on_commit=False`, `selectinload` explícito, explicado na Fase 0 (T2) |
+| SQLAlchemy assíncrono: carregar relação fora da sessão gera `MissingGreenlet` | todo o backend | Erros confusos para quem está aprendendo | `expire_on_commit=False`, `selectinload` explícito, explicado na T6 |
 | VPS única é ponto único de falha | infra | Queda da VPS derruba o site | `restart: always`, healthchecks, alerta de uptime externo; backup fora da VPS com restauração testada |
 | Banco na mesma VPS | infra | Perda de dados se o disco falhar | Backup diário para B2/R2 (T62) + teste de restauração (T63) |
 | RLS esquecida em tabela nova | migrations | Vazamento entre tenants | Teste-guardião falha se tabela com `barbearia_id` não tiver policy (T7) |
@@ -337,4 +336,4 @@ Tabela fechada de transições (AGD-09). Toda transição passa por `transiciona
 | Monólito modular | FastAPI único + worker arq | Uma pessoa, uma VPS; módulos por domínio permitem extrair depois |
 | Infra | VPS Hostinger + Cloudflare DNS | Decisão do usuário (D15) |
 
-Project-level → STATE.md AD-001..AD-012.
+Project-level → STATE.md AD-001..AD-013.
