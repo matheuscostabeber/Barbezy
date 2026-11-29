@@ -11,7 +11,9 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Design**: `.specs/features/mvp/design.md`
 **Status**: Approved
 **Approved**: 2026-11-27 - user: "eu aprovo"
-**Build**: `make build; make typecheck; make lint`
+**Build**: `uv --version`
+
+> Fase 0 (T1-T2) usa só o `uv`, porque o Makefile nasce na T3. A T3 troca esta linha por `make build; make typecheck; make lint`.
 **Run unit**: `cd backend && uv run pytest tests/unit -v`
 **Run int**: `cd backend && uv run pytest tests/integration -v`
 
@@ -51,6 +53,7 @@ Depois que você dominar um tipo de task (por exemplo, a terceira rota CRUD), el
 
 | Gate Level | When to Use | Command |
 | --- | --- | --- |
+| Learning | Fase 0 (T1-T2), antes do Makefile | `cd learning && uv run pytest -v` |
 | Quick | Tasks com apenas unit | `make lint typecheck test-unit` |
 | Full | Tasks com integration/e2e | `make lint typecheck test-unit test-int test-e2e` |
 | Build | Fim de fase, config/infra | `make lint typecheck build test-unit test-int` |
@@ -95,7 +98,7 @@ T1 -> T2
 **Done when**:
 - [ ] 4 testes passam: ping, eco válido, eco inválido (422), 404 personalizado
 **Tests**: unit
-**Gate**: quick
+**Gate**: learning
 
 #### T2: Mini-projeto SQLAlchemy assíncrono
 **What**: Model `Tarefa`, sessão assíncrona, criar/listar via rota FastAPI com injeção de dependência da sessão, contra SQLite em memória.
@@ -107,7 +110,7 @@ T1 -> T2
 **Done when**:
 - [ ] 3 testes passam: criar, listar, relação carregada sem `MissingGreenlet`
 **Tests**: unit
-**Gate**: quick
+**Gate**: learning
 
 ### Phase 1: Fundação
 
@@ -1180,7 +1183,7 @@ Proof: run int | test_errors.py::test_excecao_nao_tratada_500_e_sentry PASSED
 
 ## Handoff
 
-**Settled mid-build:** none
+**Settled mid-build:** 2026-11-29 - Fase 0 sem make: T1 e T2 usam o gate `cd learning && uv run pytest -v` e `**Build**` fica `uv --version` até a T3 (user: "Não usaremos somente UV por enquanto? já que iremos começar com python"). Execução inline, sem sub-agentes (user: "Aqui na conversa").
 **Dispatched:** none
 **Walked:** none
 
