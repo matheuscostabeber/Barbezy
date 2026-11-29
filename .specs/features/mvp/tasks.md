@@ -9,8 +9,8 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/mvp/design.md`
-**Status**: Draft
-**Approved**: pendente
+**Status**: Approved
+**Approved**: 2026-11-27 - user: "eu aprovo"
 **Build**: `make build; make typecheck; make lint`
 **Run unit**: `cd backend && uv run pytest tests/unit -v`
 **Run int**: `cd backend && uv run pytest tests/integration -v`

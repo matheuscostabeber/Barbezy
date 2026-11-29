@@ -1,6 +1,6 @@
 # MVP Specification — Barbezy (SaaS multi-tenant de agendamento)
 
-**Approved**: pendente
+**Approved**: 2026-11-27 - user: "eu aprovo"
 **Escopo:** Complex · **Contexto:** `.specs/features/mvp/context.md` (decisões D1–D16) · **Data:** 2026-11-26 (revisão de stack e escopo; versão original de 2026-11-22)
 
 ## Problem Statement

@@ -101,11 +101,11 @@
 ## Handoff
 
 - **Feature**: `.specs/features/mvp`
-- **Phase / Task**: Specs reescritos em 2026-11-26 para FastAPI + React/Vite, dev solo, VPS Hostinger e MVP reduzido. Aguardando aprovação do usuário para spec.md e tasks.md antes do Execute.
+- **Phase / Task**: Specs reescritos em 2026-11-26 para FastAPI + React/Vite, dev solo, VPS Hostinger e MVP reduzido. Spec e tasks aprovados pelo usuário em 2026-11-27 ("eu aprovo").
 - **Completed**: none (nenhuma task de código)
 - **In-progress** (file:line): none
-- **Next step**: usuário aprova spec e tasks → T1 (mini-projeto FastAPI). Em paralelo, o usuário compra a VPS Hostinger e o domínio (necessários na T10).
+- **Next step**: T1 (mini-projeto FastAPI). Em paralelo, o usuário compra a VPS Hostinger e o domínio (necessários na T10).
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: `docs/stack-fastapi` (repo github.com/matheuscostabeber/Barbezy)
-- **Desatualizado**: página "System design" do FigCraft ainda mostra a stack de 2026-11-22.
+- **System design (FigCraft)**: página "System design" atualizada em 2026-11-29 para a stack e o escopo de 2026-11-26.

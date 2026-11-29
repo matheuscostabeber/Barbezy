@@ -2,7 +2,7 @@
 
 **Spec**: `.specs/features/mvp/spec.md` · **Context**: `.specs/features/mvp/context.md`
 **Status**: Draft (revisão de 2026-11-26: FastAPI + React/Vite, dev solo, VPS Hostinger)
-**System design visual**: FigCraft, página "System design" (desatualizada: mostra a stack de 2026-11-22)
+**System design visual**: FigCraft, página "System design" (atualizada em 2026-11-29)
 
 ---
 
