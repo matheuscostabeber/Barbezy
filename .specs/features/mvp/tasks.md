@@ -60,7 +60,7 @@ Fases em ordem; dentro de uma fase, na ordem dos diagramas. Dependências entre 
 
 | Phase | Tema | Tasks |
 | --- | --- | --- |
-| 1 | Fundação | T3–T11 |
+| 1 | Fundação | T3–T9 |
 | 2 | Regras puras | T12–T17 |
 | 3 | Login | T18–T24 |
 | 4 | Catálogo | T25–T30 |
@@ -69,7 +69,7 @@ Fases em ordem; dentro de uma fase, na ordem dos diagramas. Dependências entre 
 | 7 | LGPD e resumo | T42–T46 |
 | 8 | Site público | T47–T54 |
 | 9 | Painel | T55–T61 |
-| 10 | Lançamento | T62–T65 |
+| 10 | Deploy e lançamento | T10–T11, T62–T65 |
 
 ---
 
@@ -82,8 +82,7 @@ Fase 0 (T1-T2, mini-projetos em `learning/`) removida em 2026-11-29 (AD-013). A 
 ```
 T3 -> T4 -> T6 -> T7 -> T8
 T3 -> T5 -> T6
-T3 -> T9 -> T10 -> T11
-T5 -> T10
+T3 -> T9
 ```
 
 #### T3: Esqueleto do repositório + Makefile
@@ -168,31 +167,6 @@ T5 -> T10
 **Você aprende**: o que é CI, como ler um job vermelho.
 **Done when**:
 - [ ] PR de teste roda verde
-**Tests**: none
-**Gate**: build
-
-#### T10: VPS, domínio e deploy do esqueleto
-**What**: VPS Hostinger (Brasil) com Docker; domínio no Cloudflare DNS; SPF/DKIM/DMARC do Resend; Caddy com TLS servindo o site vazio e `/api/health`.
-**Where**: `infra/docker-compose.prod.yml`
-**Depends on**: T5, T9
-**Requirement**: AD-005
-**Quem escreve**: Você executa os passos de conta (compra da VPS e do domínio, DNS); Claude (explicando) escreve compose e Caddyfile
-**Você aprende**: SSH, DNS (registros A, TXT), HTTPS automático, como o Caddy roteia.
-**Done when**:
-- [ ] `curl https://<dominio>/api/health` → 200 com TLS válido
-- [ ] Recursos reais da VPS (vCPU/RAM/disco) anotados no STATE.md
-**Tests**: none
-**Gate**: build
-
-#### T11: Deploy automático
-**What**: Ao juntar na `main`: build das imagens → GHCR → SSH na VPS → `alembic upgrade head` → `docker compose up -d`.
-**Where**: `.github/workflows/deploy.yml`
-**Depends on**: T10
-**Requirement**: AD-005
-**Quem escreve**: Claude (explicando)
-**Você aprende**: imagens Docker, registry, segredos no GitHub, como voltar para a versão anterior.
-**Done when**:
-- [ ] Merge na `main` publica na VPS sem passo manual
 **Tests**: none
 **Gate**: build
 
@@ -868,13 +842,41 @@ T55 -> T61
 **Tests**: e2e
 **Gate**: full
 
-### Phase 10: Lançamento
+### Phase 10: Deploy e lançamento
+
+T10 e T11 vieram da Fase 1 em 2026-12-17 (AD-014): a VPS e o domínio só entram aqui.
 
 ```
-T62 -> T63
+T10 -> T11 -> T62 -> T63
 T64
 T65
 ```
+
+#### T10: VPS, domínio e deploy do esqueleto
+**What**: VPS Hostinger (Brasil) com Docker; domínio no Cloudflare DNS; SPF/DKIM/DMARC do Resend; Caddy com TLS servindo o site vazio e `/api/health`.
+**Where**: `infra/docker-compose.prod.yml`
+**Depends on**: T5, T9
+**Requirement**: AD-005
+**Quem escreve**: Você executa os passos de conta (compra da VPS e do domínio, DNS); Claude (explicando) escreve compose e Caddyfile
+**Você aprende**: SSH, DNS (registros A, TXT), HTTPS automático, como o Caddy roteia.
+**Done when**:
+- [ ] `curl https://<dominio>/api/health` → 200 com TLS válido
+- [ ] Recursos reais da VPS (vCPU/RAM/disco) anotados no STATE.md
+**Tests**: none
+**Gate**: build
+
+#### T11: Deploy automático
+**What**: Ao juntar na `main`: build das imagens → GHCR → SSH na VPS → `alembic upgrade head` → `docker compose up -d`.
+**Where**: `.github/workflows/deploy.yml`
+**Depends on**: T10
+**Requirement**: AD-005
+**Quem escreve**: Claude (explicando)
+**Você aprende**: imagens Docker, registry, segredos no GitHub, como voltar para a versão anterior.
+**Done when**:
+- [ ] Merge na `main` publica na VPS sem passo manual
+**Tests**: none
+**Gate**: build
+
 
 #### T62: Backup diário
 **What**: Script `pg_dump` comprimido enviado para Backblaze B2 ou Cloudflare R2 (API S3), agendado por cron no compose de produção; teste com MinIO.
@@ -1148,7 +1150,7 @@ Proof: run int | test_errors.py::test_excecao_nao_tratada_500_e_sentry PASSED
 
 ## Handoff
 
-**Settled mid-build:** 2026-11-29 - Fase 0 sem make: T1 e T2 usam o gate `cd learning && uv run pytest -v` e `**Build**` fica `uv --version` até a T3 (user: "Não usaremos somente UV por enquanto? já que iremos começar com python"). Execução inline, sem sub-agentes (user: "Aqui na conversa"). 2026-11-29 - AD-013: Claude escreve todo o código e explica; Fase 0 removida; a execução começa na T3 (user: "Na maioria das vezes eu não irei fazer o código na mão. Você irá fazer o código e irá me explicar cada parte e eu irei revisar. Quando eu quiser escrever o código na mão, eu vou sinalizar. E eu quero pular essa parte de learning.").
+**Settled mid-build:** 2026-11-29 - Fase 0 sem make: T1 e T2 usam o gate `cd learning && uv run pytest -v` e `**Build**` fica `uv --version` até a T3 (user: "Não usaremos somente UV por enquanto? já que iremos começar com python"). Execução inline, sem sub-agentes (user: "Aqui na conversa"). 2026-11-29 - AD-013: Claude escreve todo o código e explica; Fase 0 removida; a execução começa na T3 (user: "Na maioria das vezes eu não irei fazer o código na mão. Você irá fazer o código e irá me explicar cada parte e eu irei revisar. Quando eu quiser escrever o código na mão, eu vou sinalizar. E eu quero pular essa parte de learning."). 2026-12-17 - AD-014: T10 e T11 (VPS, domínio, deploy) movidas para a Fase 10, depois de todo o código (user: "Eu quero deixar essa parte do VPS somente lá para quando eu for fazer o deploy da aplicação. Não tem como eu implementar todo o projeto para depois ir para essa parte da VPS?").
 **Dispatched:** none
 **Walked:** none
 

@@ -106,13 +106,21 @@
 - **Date**: 2026-11-29
 - **Status**: active
 
+### AD-014
+- **Decision**: VPS, domínio e deploy (T10, T11) ficam para a Fase 10, depois de implementar todo o projeto. Até lá, tudo roda localmente (Docker Compose, Mailpit para e-mail) e o CI roda no GitHub Actions.
+- **Reason**: Decisão do usuário em 2026-12-17: "Eu quero deixar essa parte do VPS somente lá para quando eu for fazer o deploy da aplicação. Não tem como eu implementar todo o projeto para depois ir para essa parte da VPS?"
+- **Trade-off**: Problemas que só aparecem na VPS (memória, HTTPS, variáveis de ambiente, entrega de e-mail real) surgem só no fim; a Fase 10 fica maior.
+- **Scope**: tasks.md (fases 1 e 10), rollout
+- **Date**: 2026-12-17
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: `.specs/features/mvp`
-- **Phase / Task**: Spec e tasks aprovados em 2026-11-27. Fase 0 removida em 2026-11-29 (AD-013). Próxima task: T3.
+- **Phase / Task**: T3 feita (commit c5519c5). VPS e deploy adiados para a Fase 10 (AD-014). Próxima task: T4.
 - **Completed**: none (nenhuma task de código)
 - **In-progress** (file:line): none
-- **Next step**: T3 (esqueleto do repositório + Makefile). Antes, instalar `make` e `pnpm`; em paralelo, o usuário compra a VPS Hostinger e o domínio (necessários na T10).
+- **Next step**: T4 (Docker Compose local). Docker já instalado. VPS e domínio só na Fase 10.
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: `feat/1-fundacao` (saiu de `docs/stack-fastapi`, ainda sem merge na `main`; repo github.com/matheuscostabeber/Barbezy)
