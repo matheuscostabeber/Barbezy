@@ -1,45 +1,17 @@
 """T6: a migration base aplica e reverte num banco limpo e cria os roles do design."""
 
 import asyncio
-from collections.abc import Iterator
-from pathlib import Path
-from typing import Any
 
 import pytest
 from alembic import command
-from alembic.config import Config
 from sqlalchemy import text
 from sqlalchemy.exc import ProgrammingError
+from support import alembic_config, query
 
 from app.core.db import create_engine, create_session_factory
 
-BACKEND_DIR = Path(__file__).resolve().parents[3]
 BASE_TABLES = {"users", "barbershops", "members"}
 APP_ROLES = {"app_owner", "app_user", "app_admin"}
-
-
-def alembic_config(url: str) -> Config:
-    config = Config(str(BACKEND_DIR / "alembic.ini"))
-    config.set_main_option("sqlalchemy.url", url)
-    return config
-
-
-def query(url: str, *statements: str) -> list[Any]:
-    """Roda os comandos em ordem, na mesma conexão, e devolve as linhas do último."""
-
-    async def run() -> list[Any]:
-        engine = create_engine(url)
-        try:
-            async with engine.begin() as connection:
-                rows: list[Any] = []
-                for statement in statements:
-                    result = await connection.execute(text(statement))
-                    rows = list(result.all()) if result.returns_rows else []
-                return rows
-        finally:
-            await engine.dispose()
-
-    return asyncio.run(run())
 
 
 def public_tables(url: str) -> dict[str, str]:
@@ -50,14 +22,6 @@ def public_tables(url: str) -> dict[str, str]:
 def existing_roles(url: str) -> dict[str, tuple[bool, bool]]:
     rows = query(url, "SELECT rolname, rolcanlogin, rolbypassrls FROM pg_roles")
     return {name: (login, bypass) for name, login, bypass in rows if name in APP_ROLES}
-
-
-@pytest.fixture
-def migrated_db(postgres_url: str) -> Iterator[str]:
-    config = alembic_config(postgres_url)
-    command.upgrade(config, "head")
-    yield postgres_url
-    command.downgrade(config, "base")
 
 
 def test_migration_applies_and_reverts_on_clean_database(postgres_url: str) -> None:
