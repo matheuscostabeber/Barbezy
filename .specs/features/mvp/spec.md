@@ -254,6 +254,10 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 3. WHEN o job diário de backup roda THEN o sistema SHALL enviar o dump do banco para um storage fora da VPS.
 4. WHEN o script de restauração roda sobre o último backup THEN o sistema SHALL restaurar o banco num container limpo e passar o smoke test.
 5. IF a API lança uma exceção não tratada THEN o sistema SHALL responder 500 sem detalhes internos e registrar o erro no Sentry.
+6. WHILE o Sentry está configurado (`SENTRY_DSN` definido) THE sistema SHALL enviar ao Sentry o trace de 10% das requisições da API (`traces_sample_rate` = 0.1).
+7. WHEN a API escreve um log THEN o sistema SHALL escrever uma linha JSON no stdout com horário, nível, origem e mensagem.
+8. IF um log contém um e-mail ou um telefone THEN o sistema SHALL trocá-lo por `[removido]` antes de escrever; os logs identificam pessoas e registros só por ID.
+9. WHEN o `/api/health` de produção deixa de responder 200 THEN o monitor externo (UptimeRobot) SHALL avisar o dono por e-mail.
 
 **Independent Test**: Rodar o cenário k6 `contention.js` → 1 sucesso, 19 × 409, zero duplicados no banco.
 
@@ -452,7 +456,11 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 | NFR-02 | P1: Operação | Tasks | Pending |
 | NFR-03 | P1: Operação | Tasks | Pending |
 | NFR-04 | P1: Operação | Tasks | Pending |
-| NFR-05 | P1: Operação | Tasks | Pending |
+| NFR-05 | P1: Operação | Tasks | Implementing |
+| NFR-06 | P1: Operação | Tasks | Pending |
+| NFR-07 | P1: Operação | Tasks | Pending |
+| NFR-08 | P1: Operação | Tasks | Pending |
+| NFR-09 | P1: Operação | Tasks | Pending |
 | PAG-01 | P3: Pagamento online | - | Deferred (fase 2) |
 | PAG-02 | P3: Pagamento online | - | Deferred (fase 2) |
 | PAG-03 | P3: Pagamento online | - | Deferred (fase 2) |
