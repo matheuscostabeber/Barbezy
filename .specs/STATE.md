@@ -117,10 +117,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/mvp`
-- **Phase / Task**: Fase 1. T3 e T4 feitas e na `develop` (PRs #2 e #3). T5 feita, no PR #5 (`feat/t5-app-fastapi-base`), aguardando merge.
-- **Completed**: T3, T4, T5 (T5 ainda sem merge)
+- **Phase / Task**: Fase 1. T3, T4 e T5 feitas e na `develop`. T67 feita, no PR da branch `feat/t67-tracing-sentry`, aguardando merge.
+- **Completed**: T3, T4, T5, T67 (T67 ainda sem merge)
 - **In-progress** (file:line): none
-- **Next step**: depois do merge do PR #5: T6 (banco, Alembic e schema base) ou T67 (tracing do Sentry); as duas dependem só da T5. T67 → T68 vieram da observabilidade básica (PR #6).
+- **Next step**: depois do merge da T67: T68 (logs em JSON) ou T6 (banco, Alembic e schema base).
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: uma por task a partir da `develop`; PR para a `develop` (regras no `CLAUDE.md`)

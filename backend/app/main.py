@@ -22,6 +22,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         sentry_sdk.init(
             dsn=settings.sentry_dsn,
             environment=settings.ambiente,
+            traces_sample_rate=settings.sentry_traces_sample_rate,
             # LGPD: não manda IP/usuário, cookies (a sessão mora neles), corpo das requisições,
             # valores das variáveis no erro nem parâmetros de SQL: todos podem ter nome,
             # e-mail ou telefone do cliente. O stack trace e a mensagem continuam indo.

@@ -457,7 +457,7 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 | NFR-03 | P1: Operação | Tasks | Pending |
 | NFR-04 | P1: Operação | Tasks | Pending |
 | NFR-05 | P1: Operação | Tasks | Implementing |
-| NFR-06 | P1: Operação | Tasks | Pending |
+| NFR-06 | P1: Operação | Tasks | Implementing |
 | NFR-07 | P1: Operação | Tasks | Pending |
 | NFR-08 | P1: Operação | Tasks | Pending |
 | NFR-09 | P1: Operação | Tasks | Pending |
