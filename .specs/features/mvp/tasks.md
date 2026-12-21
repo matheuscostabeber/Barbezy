@@ -15,11 +15,9 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Run unit**: `cd backend && uv run pytest tests/unit -v`
 **Run int**: `cd backend && uv run pytest tests/integration -v`
 
-**Forma de trabalho (AD-012):** cada task diz **quem escreve** e **o que você aprende**.
-- **Você (guiado):** Claude explica o conceito e o plano, você escreve o código, Claude revisa e explica as correções.
-- **Claude (explicando):** Claude escreve o código e, ao fim da task, explica as partes importantes e responde suas dúvidas.
-
-Depois que você dominar um tipo de task (por exemplo, a terceira rota CRUD), ela pode passar a "Claude (explicando)" se você pedir. A mudança fica registrada em `## Handoff`.
+**Forma de trabalho (AD-013):** Claude escreve o código de todas as tasks e explica cada parte; você revisa. Cada task diz **o que você aprende**, que é o roteiro da explicação.
+- **Claude (explicando):** padrão de todas as tasks.
+- **Você (guiado):** só quando você sinalizar, numa task específica. Claude explica o conceito e o plano, você escreve, Claude revisa. A mudança fica registrada em `## Handoff`.
 
 **Branching:** `feat/<fase>-<slug>` a partir de `main`; uma task = um commit Conventional Commits em inglês; `.specs/` é versionado e atualizado no mesmo commit da task.
 
@@ -33,7 +31,6 @@ Depois que você dominar um tipo de task (por exemplo, a terceira rota CRUD), el
 
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | --- | --- | --- | --- | --- |
-| Aprendizado (`learning/`) | unit | Cada conceito do exercício tem um teste | `learning/**/test_*.py` | `cd learning && uv run pytest -v` |
 | Domínio (`backend/app/domain`) | unit | Todos os ramos; 1:1 com ACs; todos os edge cases listados | `backend/tests/unit/domain/test_*.py` | `make test-unit` |
 | Schemas Pydantic | unit | Casos válidos + cada regra de rejeição | `backend/tests/unit/schemas/test_*.py` | `make test-unit` |
 | Adapter puro (e-mail, templates) | unit | Formatação, erros do provedor | `backend/tests/unit/test_*.py` | `make test-unit` |
@@ -63,59 +60,29 @@ Fases em ordem; dentro de uma fase, na ordem dos diagramas. Dependências entre 
 
 | Phase | Tema | Tasks |
 | --- | --- | --- |
-| 0 | Aprendizado | T1–T2 |
-| 1 | Fundação | T3–T11 |
+| 1 | Fundação | T3–T9 |
 | 2 | Regras puras | T12–T17 |
 | 3 | Login | T18–T24 |
 | 4 | Catálogo | T25–T30 |
 | 5 | Agenda | T31–T36 |
 | 6 | Notificações | T37–T41 |
 | 7 | LGPD e resumo | T42–T46 |
-| 8 | Site público | T47–T54 |
+| 8 | Site público | T66, T47–T54 |
 | 9 | Painel | T55–T61 |
-| 10 | Lançamento | T62–T65 |
+| 10 | Deploy e lançamento | T10–T11, T62–T65 |
 
 ---
 
 ## Task Breakdown
 
-### Phase 0: Aprendizado
-
-```
-T1 -> T2
-```
-
-#### T1: Mini-projeto FastAPI + Pydantic
-**What**: API de exemplo com `GET /ping`, `POST /eco` (model Pydantic com validação) e um erro 404 personalizado, testada com `TestClient`.
-**Where**: `learning/hello_fastapi/main.py`
-**Depends on**: None
-**Requirement**: AD-012
-**Quem escreve**: Você (guiado)
-**Você aprende**: o que é uma rota, como o FastAPI lê o corpo da requisição com Pydantic, códigos HTTP (200, 404, 422), `/docs` automático, `uv` e `pytest`.
-**Done when**:
-- [ ] 4 testes passam: ping, eco válido, eco inválido (422), 404 personalizado
-**Tests**: unit
-**Gate**: quick
-
-#### T2: Mini-projeto SQLAlchemy assíncrono
-**What**: Model `Tarefa`, sessão assíncrona, criar/listar via rota FastAPI com injeção de dependência da sessão, contra SQLite em memória.
-**Where**: `learning/hello_db/main.py`
-**Depends on**: T1
-**Requirement**: AD-012
-**Quem escreve**: Você (guiado)
-**Você aprende**: model e tabela, sessão e transação, `async`/`await`, `Depends`, por que `expire_on_commit=False` e `selectinload` evitam o erro `MissingGreenlet`.
-**Done when**:
-- [ ] 3 testes passam: criar, listar, relação carregada sem `MissingGreenlet`
-**Tests**: unit
-**Gate**: quick
+Fase 0 (T1-T2, mini-projetos em `learning/`) removida em 2026-11-29 (AD-013). A numeração das demais tasks foi mantida.
 
 ### Phase 1: Fundação
 
 ```
 T3 -> T4 -> T6 -> T7 -> T8
 T3 -> T5 -> T6
-T3 -> T9 -> T10 -> T11
-T5 -> T10
+T3 -> T9
 ```
 
 #### T3: Esqueleto do repositório + Makefile
@@ -126,7 +93,7 @@ T5 -> T10
 **Quem escreve**: Claude (explicando)
 **Você aprende**: como um repo com duas linguagens se organiza, o que cada alvo do Makefile faz, `pyproject.toml` vs `package.json`.
 **Done when**:
-- [ ] `make lint typecheck build` passa no repo vazio
+- [x] `make lint typecheck build` passa no repo vazio
 **Tests**: none
 **Gate**: build
 
@@ -147,7 +114,7 @@ T5 -> T10
 **Where**: `backend/app/main.py`
 **Depends on**: T3
 **Requirement**: NFR-05
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: estrutura de um app FastAPI real, variáveis de ambiente, exception handlers, middleware.
 **Done when**:
 - [ ] Health responde 200; exceção não tratada responde 500 sem stack trace e chama o Sentry (mock)
@@ -159,7 +126,7 @@ T5 -> T10
 **Where**: `backend/alembic/versions/0001_base.py`
 **Depends on**: T4, T5
 **Requirement**: AUTH-08
-**Quem escreve**: Você (guiado) nos models; Claude (explicando) nos roles
+**Quem escreve**: Claude (explicando)
 **Você aprende**: migrations (por que versionar o banco), `alembic upgrade/downgrade`, roles do Postgres.
 **Done when**:
 - [ ] Migration aplica e reverte em banco limpo (testcontainers)
@@ -184,7 +151,7 @@ T5 -> T10
 **Where**: `backend/app/core/tenancy.py`
 **Depends on**: T7
 **Requirement**: AUTH-08, AUTH-09
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: dependências encadeadas do FastAPI, transação por requisição, por que 404 e não 403.
 **Done when**:
 - [ ] Usuário de A pedindo recurso de B → 404
@@ -203,31 +170,6 @@ T5 -> T10
 **Tests**: none
 **Gate**: build
 
-#### T10: VPS, domínio e deploy do esqueleto
-**What**: VPS Hostinger (Brasil) com Docker; domínio no Cloudflare DNS; SPF/DKIM/DMARC do Resend; Caddy com TLS servindo o site vazio e `/api/health`.
-**Where**: `infra/docker-compose.prod.yml`
-**Depends on**: T5, T9
-**Requirement**: AD-005
-**Quem escreve**: Você executa os passos de conta (compra da VPS e do domínio, DNS); Claude (explicando) escreve compose e Caddyfile
-**Você aprende**: SSH, DNS (registros A, TXT), HTTPS automático, como o Caddy roteia.
-**Done when**:
-- [ ] `curl https://<dominio>/api/health` → 200 com TLS válido
-- [ ] Recursos reais da VPS (vCPU/RAM/disco) anotados no STATE.md
-**Tests**: none
-**Gate**: build
-
-#### T11: Deploy automático
-**What**: Ao juntar na `main`: build das imagens → GHCR → SSH na VPS → `alembic upgrade head` → `docker compose up -d`.
-**Where**: `.github/workflows/deploy.yml`
-**Depends on**: T10
-**Requirement**: AD-005
-**Quem escreve**: Claude (explicando)
-**Você aprende**: imagens Docker, registry, segredos no GitHub, como voltar para a versão anterior.
-**Done when**:
-- [ ] Merge na `main` publica na VPS sem passo manual
-**Tests**: none
-**Gate**: build
-
 ### Phase 2: Regras puras
 
 ```
@@ -242,7 +184,7 @@ T17
 **Where**: `backend/app/domain/estado.py`
 **Depends on**: T3
 **Requirement**: AGD-09
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: enums, exceções próprias, testes parametrizados do pytest.
 **Done when**:
 - [ ] Cada transição permitida testada; todas as outras combinações lançam
@@ -254,7 +196,7 @@ T17
 **Where**: `backend/app/domain/slots.py`
 **Depends on**: T3
 **Requirement**: AGD-01, AGD-02
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: `datetime` com fuso (`zoneinfo`), intervalos, por que guardar em UTC.
 **Done when**:
 - [ ] Casos: intervalo de almoço, bloqueio parcial, serviço maior que o restante da jornada, troca de dia no fuso, antecedência mín/máx
@@ -266,7 +208,7 @@ T17
 **Where**: `backend/app/domain/atribuicao.py`
 **Depends on**: T13
 **Requirement**: AGD-03, AGD-04, SRV-02
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: funções puras, `dataclass`, ordenação com chave composta.
 **Done when**:
 - [ ] Empate resolvido por id; faixa considera só elegíveis e overrides
@@ -278,7 +220,7 @@ T17
 **Where**: `backend/app/domain/politica.py`
 **Depends on**: T12
 **Requirement**: CAN-04, CAN-05, CAN-06, CAN-07
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: testar fronteiras (exatamente no limite, 1 min antes, 1 min depois).
 **Done when**:
 - [ ] Fronteiras: janela −1 min / exata / +1 min; no-show antes do início, no início e em 24 h + 1 min
@@ -290,7 +232,7 @@ T17
 **Where**: `backend/app/domain/metricas.py`
 **Depends on**: T3
 **Requirement**: REL-02, REL-03
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: dinheiro em centavos (nunca `float`), divisão por zero.
 **Done when**:
 - [ ] Fixture da spec (10 × R$ 50 + 2 no-shows) → R$ 500,00 e 16,7%; mês sem atendimentos → taxa 0
@@ -302,7 +244,7 @@ T17
 **Where**: `backend/app/modules/catalogo/schemas.py`
 **Depends on**: T3
 **Requirement**: TEN-02, SRV-01
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: validadores do Pydantic (`field_validator`), mensagens de erro, como viram o OpenAPI.
 **Done when**:
 - [ ] Slug reservado/curto/maiúsculo rejeitado; duração 20 rejeitada; categoria fora da lista rejeitada
@@ -324,7 +266,7 @@ T21 -> T24
 **Where**: `backend/alembic/versions/0003_identidade.py`
 **Depends on**: T8
 **Requirement**: AUTH-06
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: índices únicos, por que guardar hash e não o token.
 **Done when**:
 - [ ] Migration aplica; `unique(provedor, sub)` e `unique(token_hash)` testados
@@ -348,7 +290,7 @@ T21 -> T24
 **Where**: `backend/app/modules/auth/otp.py`
 **Depends on**: T18, T19
 **Requirement**: AUTH-01, AUTH-03
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: geração segura de números (`secrets`), comparação em tempo constante, expiração.
 **Done when**:
 - [ ] Código expirado, errado e reutilizado recusados; e-mail sai pelo Mailpit
@@ -360,7 +302,7 @@ T21 -> T24
 **Where**: `backend/app/modules/auth/sessoes.py`
 **Depends on**: T18
 **Requirement**: AUTH-06, AUTH-07
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: cookies e seus atributos de segurança, fixação de sessão, por que httpOnly.
 **Done when**:
 - [ ] Cookie com os 3 atributos; sessão revogada ou expirada → 401; login gera token novo
@@ -372,7 +314,7 @@ T21 -> T24
 **Where**: `backend/app/modules/auth/senha_totp.py`
 **Depends on**: T21
 **Requirement**: AUTH-04, AUTH-05, AUTH-13
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: hash de senha, como funciona o app autenticador (TOTP), segredo cifrado no banco.
 **Done when**:
 - [ ] Dono sem TOTP recebe `precisaConfigurarTotp`; dono com TOTP sem código recebe `precisaTotp`; senha errada → 401
@@ -396,7 +338,7 @@ T21 -> T24
 **Where**: `backend/app/core/permissoes.py`
 **Depends on**: T21, T8
 **Requirement**: AUTH-10, AUTH-11
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: autenticação vs autorização, testes de matriz de permissões.
 **Done when**:
 - [ ] Matriz papel × rota testada
@@ -429,7 +371,7 @@ T26 -> T30
 **Where**: `backend/app/modules/catalogo/barbearia_router.py`
 **Depends on**: T25, T17, T24
 **Requirement**: TEN-01, TEN-02, TEN-03, TEN-04
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: o padrão router → service → banco que se repete em todo o projeto.
 **Done when**:
 - [ ] Slug indisponível → "Endereço indisponível"; 2ª troca em 29 dias recusada
@@ -441,7 +383,7 @@ T26 -> T30
 **Where**: `backend/app/modules/catalogo/equipe_router.py`
 **Depends on**: T26
 **Requirement**: TEN-05, TEN-06
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: tokens de uso único, expiração.
 **Done when**:
 - [ ] Convite expirado ou usado → "Convite inválido" sem vínculo; barbeiro inativado mantém agendamentos futuros
@@ -477,7 +419,7 @@ T26 -> T30
 **Where**: `backend/app/modules/public_page/router.py`
 **Depends on**: T26
 **Requirement**: TEN-09
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: como o WhatsApp lê meta tags, HTML a partir do backend, escapar texto contra injeção.
 **Done when**:
 - [ ] HTML de slug ativo tem OG corretos; nome com `<script>` sai escapado; slug inexistente → 404
@@ -508,7 +450,7 @@ T33 -> T36
 **Where**: `backend/app/modules/agenda/slots_router.py`
 **Depends on**: T31, T13
 **Requirement**: AGD-01, AGD-02, SRV-03, NFR-02
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: cache e invalidação, por que versão em vez de apagar chaves.
 **Done when**:
 - [ ] Barbeiro desabilitado no serviço fora dos slots; novo agendamento invalida o cache do dia
@@ -520,7 +462,7 @@ T33 -> T36
 **Where**: `backend/app/modules/agenda/criar.py`
 **Depends on**: T32, T14, T12
 **Requirement**: AGD-03, AGD-05, AGD-06, AGD-07, AGD-11, SRV-04
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: transações, tratar erro do banco (23P01) e transformar em resposta HTTP.
 **Done when**:
 - [ ] Cria `CONFIRMADO` "pagar no local"; conflito → 409 + 3 sugestões; mesma chave → mesmo agendamento
@@ -532,7 +474,7 @@ T33 -> T36
 **Where**: `backend/app/modules/agenda/transicoes.py`
 **Depends on**: T33, T15
 **Requirement**: CAN-01, CAN-02, CAN-03, AGD-10, REL-04
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: ligar regras puras a rotas sem duplicar lógica.
 **Done when**:
 - [ ] Cancelar depois do início → 409; transição inválida → 409 sem alterar; concluir sem forma → 422
@@ -599,7 +541,7 @@ T39 -> T40
 **Where**: `backend/app/modules/notificacoes/email.py`
 **Depends on**: T3
 **Requirement**: NOT-07
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: templates, integração com API externa, tratar erro do provedor.
 **Done when**:
 - [ ] Cada template renderiza com dados de exemplo; só existem templates transacionais
@@ -611,7 +553,7 @@ T39 -> T40
 **Where**: `backend/app/modules/notificacoes/jobs.py`
 **Depends on**: T38, T39
 **Requirement**: NOT-01, NOT-02, NOT-03, NOT-05
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: jobs agendados para o futuro, retry, idempotência.
 **Done when**:
 - [ ] Lembretes disparam uma vez cada; agendamento cancelado não recebe lembrete; falha do provedor tenta 3 vezes
@@ -656,7 +598,7 @@ T46
 **Where**: `backend/app/modules/privacidade/exclusao.py`
 **Depends on**: T42, T34
 **Requirement**: LGPD-01, LGPD-02, LGPD-06
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: anonimizar vs apagar, por que o histórico continua.
 **Done when**:
 - [ ] Futuro cancelado; passado com "Cliente removido"; e-mail sem PII após o job
@@ -692,7 +634,7 @@ T46
 **Where**: `backend/app/modules/relatorios/router.py`
 **Depends on**: T16, T36
 **Requirement**: REL-01, REL-05
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: agregações SQL (`GROUP BY`) com SQLAlchemy, mês no fuso certo.
 **Done when**:
 - [ ] Agendamento às 23h30 do último dia (fuso SP) conta no mês certo; barbeiro só vê os próprios
@@ -702,17 +644,30 @@ T46
 ### Phase 8: Site público
 
 ```
-T47 -> T49
+T66 -> T47 -> T49
 T48 -> T49
 T49 -> T50 -> T51
 T49 -> T52 -> T53
 T49 -> T54
 ```
 
+#### T66: Revisão das telas do FigCraft para o MVP
+**What**: Ajustar `design/barber-app.figcraft` ao escopo do MVP: tirar ou marcar como fase 2 as telas "05 · Pagamento (hold 10 min)", "12 · Painel · Plano (carência + downgrade)" e reduzir "11 · Relatórios e comissão" ao resumo mensal; desenhar as telas do MVP que faltam (cancelamento pelo link do e-mail, aceite de convite, desativar lembretes) e a versão mobile de "03 · Horário disputado (409)". Desktop e Mobile, claro e escuro.
+**Where**: `design/barber-app.figcraft`
+**Depends on**: None
+**Requirement**: AD-008
+**Quem escreve**: Claude (explicando); o usuário aprova as telas
+**Você aprende**: como o design segue o escopo, por que uma tela fora do MVP no design vira código desnecessário.
+**Done when**:
+- [ ] Nenhuma tela do arquivo mostra pagamento online, plano ou comissão sem a marca "fase 2"
+- [ ] As telas novas existem nas 4 páginas (Desktop/Mobile × Light/Dark) e o usuário aprovou
+**Tests**: none
+**Gate**: build
+
 #### T47: Design system
 **What**: Tokens do FigCraft (cores light/dark, tipografia, espaçamento, raios) no `@theme` do Tailwind + componentes base do shadcn/ui.
 **Where**: `frontend/src/styles/tokens.css`
-**Depends on**: T3
+**Depends on**: T3, T66
 **Requirement**: AD-006
 **Quem escreve**: Claude (explicando)
 **Você aprende**: Tailwind, como o shadcn coloca componentes no seu código, dark mode.
@@ -738,7 +693,7 @@ T49 -> T54
 **Where**: `frontend/src/main.tsx`
 **Depends on**: T47, T48
 **Requirement**: AD-006
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: componentes, rotas, estado de carregamento/erro, o que torna um site "instalável".
 **Done when**:
 - [ ] E2E: rota desconhecida mostra 404; rota protegida sem sessão vai para `/entrar`
@@ -750,7 +705,7 @@ T49 -> T54
 **Where**: `frontend/src/features/publico/PaginaBarbearia.tsx`
 **Depends on**: T49, T30
 **Requirement**: TEN-08, SRV-06
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: buscar dados com hooks gerados, CSS variável para a cor da barbearia.
 **Done when**:
 - [ ] E2E: logo, capa e cor exibidos; serviço desativado não aparece
@@ -762,7 +717,7 @@ T49 -> T54
 **Where**: `frontend/src/features/agendar/FluxoAgendamento.tsx`
 **Depends on**: T50, T33
 **Requirement**: AGD-04, AGD-06, AGD-08
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: formulário em etapas, guardar seleção entre páginas, mutações e erros da API.
 **Done when**:
 - [ ] E2E: fluxo completo; seleção preservada após login; conflito mostra "Esse horário acabou de ser reservado" e chips
@@ -798,7 +753,7 @@ T49 -> T54
 **Where**: `frontend/src/features/agendar/CancelarPorLink.tsx`
 **Depends on**: T49, T35
 **Requirement**: CAN-08, CAN-09
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: ler parâmetros da URL, página pública sem sessão.
 **Done when**:
 - [ ] E2E: link válido cancela; link adulterado mostra "Link expirado"
@@ -821,7 +776,7 @@ T55 -> T61
 **Where**: `frontend/src/features/painel/Onboarding.tsx`
 **Depends on**: T52, T26
 **Requirement**: TEN-01, TEN-02
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: fluxos de várias etapas com validação vinda da API.
 **Done when**:
 - [ ] E2E: dono novo chega à página pública pronta; slug indisponível mostra "Endereço indisponível"
@@ -833,7 +788,7 @@ T55 -> T61
 **Where**: `frontend/src/features/painel/AgendaBarbeiro.tsx`
 **Depends on**: T55, T36
 **Requirement**: NOT-06, REL-04, CAN-06
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: `refetchInterval`, calendário, ações que mudam o estado no servidor.
 **Done when**:
 - [ ] E2E: agendamento criado por outra sessão aparece em até 30 s; concluir pede a forma
@@ -893,20 +848,48 @@ T55 -> T61
 **Where**: `frontend/src/features/painel/Resumo.tsx`
 **Depends on**: T55, T46
 **Requirement**: REL-01, REL-05
-**Quem escreve**: Você (guiado)
+**Quem escreve**: Claude (explicando)
 **Você aprende**: formatar dinheiro e porcentagem em pt-BR.
 **Done when**:
 - [ ] E2E: seed da spec mostra R$ 500,00 e 16,7%
 **Tests**: e2e
 **Gate**: full
 
-### Phase 10: Lançamento
+### Phase 10: Deploy e lançamento
+
+T10 e T11 vieram da Fase 1 em 2026-12-17 (AD-014): a VPS e o domínio só entram aqui.
 
 ```
-T62 -> T63
+T10 -> T11 -> T62 -> T63
 T64
 T65
 ```
+
+#### T10: VPS, domínio e deploy do esqueleto
+**What**: VPS Hostinger (Brasil) com Docker; domínio no Cloudflare DNS; SPF/DKIM/DMARC do Resend; Caddy com TLS servindo o site vazio e `/api/health`.
+**Where**: `infra/docker-compose.prod.yml`
+**Depends on**: T5, T9
+**Requirement**: AD-005
+**Quem escreve**: Você executa os passos de conta (compra da VPS e do domínio, DNS); Claude (explicando) escreve compose e Caddyfile
+**Você aprende**: SSH, DNS (registros A, TXT), HTTPS automático, como o Caddy roteia.
+**Done when**:
+- [ ] `curl https://<dominio>/api/health` → 200 com TLS válido
+- [ ] Recursos reais da VPS (vCPU/RAM/disco) anotados no STATE.md
+**Tests**: none
+**Gate**: build
+
+#### T11: Deploy automático
+**What**: Ao juntar na `main`: build das imagens → GHCR → SSH na VPS → `alembic upgrade head` → `docker compose up -d`.
+**Where**: `.github/workflows/deploy.yml`
+**Depends on**: T10
+**Requirement**: AD-005
+**Quem escreve**: Claude (explicando)
+**Você aprende**: imagens Docker, registry, segredos no GitHub, como voltar para a versão anterior.
+**Done when**:
+- [ ] Merge na `main` publica na VPS sem passo manual
+**Tests**: none
+**Gate**: build
+
 
 #### T62: Backup diário
 **What**: Script `pg_dump` comprimido enviado para Backblaze B2 ou Cloudflare R2 (API S3), agendado por cron no compose de produção; teste com MinIO.
@@ -1180,7 +1163,7 @@ Proof: run int | test_errors.py::test_excecao_nao_tratada_500_e_sentry PASSED
 
 ## Handoff
 
-**Settled mid-build:** none
+**Settled mid-build:** 2026-11-29 - Fase 0 sem make: T1 e T2 usam o gate `cd learning && uv run pytest -v` e `**Build**` fica `uv --version` até a T3 (user: "Não usaremos somente UV por enquanto? já que iremos começar com python"). Execução inline, sem sub-agentes (user: "Aqui na conversa"). 2026-11-29 - AD-013: Claude escreve todo o código e explica; Fase 0 removida; a execução começa na T3 (user: "Na maioria das vezes eu não irei fazer o código na mão. Você irá fazer o código e irá me explicar cada parte e eu irei revisar. Quando eu quiser escrever o código na mão, eu vou sinalizar. E eu quero pular essa parte de learning."). 2026-12-17 - AD-014: T10 e T11 (VPS, domínio, deploy) movidas para a Fase 10, depois de todo o código (user: "Eu quero deixar essa parte do VPS somente lá para quando eu for fazer o deploy da aplicação. Não tem como eu implementar todo o projeto para depois ir para essa parte da VPS?"). 2026-12-21 - T66 (revisão das telas do FigCraft para o MVP) adicionada antes da T47 (user: "sim, adiciona a task de revisão das telas").
 **Dispatched:** none
 **Walked:** none
 
@@ -1198,8 +1181,7 @@ Verificado por `validate_tasks.py` (paridade intra-fase; dependências entre fas
 
 | Task | Layer | Matrix | Task | Status |
 | --- | --- | --- | --- | --- |
-| T1, T2 | aprendizado | unit | unit | ✅ |
-| T3, T4, T9, T10, T11, T48, T65 | config/infra/docs/cliente gerado | none | none | ✅ |
+| T3, T4, T9, T10, T11, T48, T65, T66 | config/infra/docs/cliente gerado | none | none | ✅ |
 | T6, T7, T18, T25, T31 | migrations/RLS | integration | integration | ✅ |
 | T5, T8, T19–T24, T26–T30, T32–T38, T40–T46 | rotas/serviços/worker | integration | integration | ✅ |
 | T12–T17 | domínio/schemas | unit | unit | ✅ |

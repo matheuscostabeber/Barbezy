@@ -124,8 +124,8 @@ SaaS multi-tenant de agendamento para barbearias. Cada barbearia (tenant) tem p�
 
 ### D16 · Equipe e forma de trabalho (novo em 2026-11-26)
 - Projeto feito por uma pessoa: o usuário. A divisão por domínio entre três pessoas foi removida.
-- O usuário está aprendendo FastAPI durante o projeto. Forma de trabalho mista: Claude faz infra e configuração; as partes centrais (rotas, regras de agendamento, banco) o usuário escreve com Claude guiando, ao menos a primeira de cada tipo.
-- Fase 0 do plano é um mini-projeto de aprendizado.
+- O usuário está aprendendo FastAPI durante o projeto. Revisado em 2026-11-29 (AD-013): Claude escreve todo o código e explica cada parte; o usuário revisa e escreve à mão só quando sinalizar.
+- A Fase 0 (mini-projetos em `learning/`) foi removida em 2026-11-29.
 
 ### Agent's Discretion
 - Grade de 15 min, prazos LGPD, metas de NFR: propostos pelo agente e aceitos.
