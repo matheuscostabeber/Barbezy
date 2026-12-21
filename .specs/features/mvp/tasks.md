@@ -19,7 +19,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 - **Claude (explicando):** padrão de todas as tasks.
 - **Você (guiado):** só quando você sinalizar, numa task específica. Claude explica o conceito e o plano, você escreve, Claude revisa. A mudança fica registrada em `## Handoff`.
 
-**Branching:** `feat/<fase>-<slug>` a partir de `main`; uma task = um commit Conventional Commits em inglês; `.specs/` é versionado e atualizado no mesmo commit da task.
+**Branching:** uma branch por task (`feat/t<N>-<slug>`) a partir da `develop` atualizada; commits Conventional Commits em português, no infinitivo; push e PR para a `develop` (nunca para a `main`) ao fim de cada task, com revisão `open-code-review-delegate` antes; `.specs/` é versionado e atualizado no mesmo commit da task.
 
 **Tools:** MCP `figcraft` para consultar telas nas tasks de UI (Phases 8–9). Skill `tlc-spec-driven` em todas; `/security-review` na T65.
 
@@ -105,7 +105,7 @@ T3 -> T9
 **Quem escreve**: Claude (explicando)
 **Você aprende**: o que é um container, volume e porta; por que rodar o banco em Docker.
 **Done when**:
-- [ ] `docker compose up` sobe os 3 serviços saudáveis
+- [x] `docker compose up` sobe os 3 serviços saudáveis
 **Tests**: none
 **Gate**: build
 
@@ -1163,7 +1163,7 @@ Proof: run int | test_errors.py::test_excecao_nao_tratada_500_e_sentry PASSED
 
 ## Handoff
 
-**Settled mid-build:** 2026-11-29 - Fase 0 sem make: T1 e T2 usam o gate `cd learning && uv run pytest -v` e `**Build**` fica `uv --version` até a T3 (user: "Não usaremos somente UV por enquanto? já que iremos começar com python"). Execução inline, sem sub-agentes (user: "Aqui na conversa"). 2026-11-29 - AD-013: Claude escreve todo o código e explica; Fase 0 removida; a execução começa na T3 (user: "Na maioria das vezes eu não irei fazer o código na mão. Você irá fazer o código e irá me explicar cada parte e eu irei revisar. Quando eu quiser escrever o código na mão, eu vou sinalizar. E eu quero pular essa parte de learning."). 2026-12-17 - AD-014: T10 e T11 (VPS, domínio, deploy) movidas para a Fase 10, depois de todo o código (user: "Eu quero deixar essa parte do VPS somente lá para quando eu for fazer o deploy da aplicação. Não tem como eu implementar todo o projeto para depois ir para essa parte da VPS?"). 2026-12-21 - T66 (revisão das telas do FigCraft para o MVP) adicionada antes da T47 (user: "sim, adiciona a task de revisão das telas").
+**Settled mid-build:** 2026-11-29 - Fase 0 sem make: T1 e T2 usam o gate `cd learning && uv run pytest -v` e `**Build**` fica `uv --version` até a T3 (user: "Não usaremos somente UV por enquanto? já que iremos começar com python"). Execução inline, sem sub-agentes (user: "Aqui na conversa"). 2026-11-29 - AD-013: Claude escreve todo o código e explica; Fase 0 removida; a execução começa na T3 (user: "Na maioria das vezes eu não irei fazer o código na mão. Você irá fazer o código e irá me explicar cada parte e eu irei revisar. Quando eu quiser escrever o código na mão, eu vou sinalizar. E eu quero pular essa parte de learning."). 2026-12-17 - AD-014: T10 e T11 (VPS, domínio, deploy) movidas para a Fase 10, depois de todo o código (user: "Eu quero deixar essa parte do VPS somente lá para quando eu for fazer o deploy da aplicação. Não tem como eu implementar todo o projeto para depois ir para essa parte da VPS?"). 2026-12-21 - T66 (revisão das telas do FigCraft para o MVP) adicionada antes da T47 (user: "sim, adiciona a task de revisão das telas"). 2026-12-21 - fluxo git: branch por task a partir da `develop`, commits em português, push e PR para a `develop` ao fim de cada task (user: "Cada task nova começa numa branch nova, criada a partir da develop atualizada. Ao concluir a task, fazer commits atômicos (Conventional Commits, em português e no infinitivo), dar push e abrir PR para a develop, nunca para a main."). 2026-12-21 - T4: Postgres do Docker exposto na porta 5433 do host, porque a 5432 já é usada por um Postgres instalado no Windows.
 **Dispatched:** none
 **Walked:** none
 

@@ -1,0 +1,53 @@
+# Ambiente local de desenvolvimento (T4). Não é o compose de produção (esse vem na Fase 10).
+# Subir:   docker compose -f infra/docker-compose.yml up -d
+# Parar:   docker compose -f infra/docker-compose.yml down        (os dados ficam nos volumes)
+# Zerar:   docker compose -f infra/docker-compose.yml down -v     (apaga os dados)
+name: barbezy
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: barbezy
+      POSTGRES_PASSWORD: barbezy # só para a máquina local; nunca usar em produção
+      POSTGRES_DB: barbezy
+    ports:
+      # 5433 fora do container: a 5432 já é usada pelo Postgres instalado no Windows.
+      # 127.0.0.1 = só a sua máquina acessa, não a rede.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U barbezy -d barbezy"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"] # AOF: a fila sobrevive a um restart
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:1025:1025" # SMTP: o backend envia e-mails para cá
+      - "127.0.0.1:8025:8025" # tela web: http://localhost:8025
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
+  redis-data:
