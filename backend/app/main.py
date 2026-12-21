@@ -1,24 +1,15 @@
-"""Cria o app FastAPI: rotas, banco, Sentry e o handler de erro genérico."""
+"""Cria o app FastAPI: rotas, banco, Sentry e os handlers de erro."""
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 import sentry_sdk
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI
 
 from app.core.config import Settings, get_settings
 from app.core.db import create_engine, create_session_factory
+from app.core.errors import register_error_handlers
 from app.core.logging import configurar_logging
-
-ERRO_INTERNO = {"code": "ERRO_INTERNO", "message": "Algo deu errado, tente de novo"}
-
-
-async def erro_nao_tratado(request: Request, exc: Exception) -> JSONResponse:
-    # O cliente recebe só uma mensagem genérica: stack trace e mensagem da exceção podem
-    # revelar detalhes internos. O erro completo vai para o Sentry pela integração dele com
-    # o FastAPI, que captura sozinha toda exceção que vira 500 (test_errors.py garante).
-    return JSONResponse(status_code=500, content=ERRO_INTERNO)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -56,7 +47,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         docs_url="/api/docs",
         lifespan=lifespan,
     )
-    app.add_exception_handler(Exception, erro_nao_tratado)
+    register_error_handlers(app)
 
     @app.get("/api/health")
     async def health() -> dict[str, str]:

@@ -10,11 +10,11 @@ from dataclasses import dataclass
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import Depends, Request
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-NOT_FOUND = "Não encontrado"
+from app.core.errors import not_found, unauthenticated
 
 
 @dataclass(frozen=True)
@@ -52,7 +52,7 @@ async def tenant_session(barbershop_id: UUID, session: DbSession) -> AsyncSessio
 
 async def current_user_id() -> UUID:
     """Usuário logado. A T20 troca isto pela sessão do cookie; até lá, ninguém está logado."""
-    raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Não autenticado")
+    raise unauthenticated()
 
 
 async def current_member(
@@ -70,5 +70,5 @@ async def current_member(
     roles = frozenset(result.scalars())
     if not roles:
         # 404, não 403: um 403 confirmaria que a barbearia existe para quem não é da casa.
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=NOT_FOUND)
+        raise not_found()
     return CurrentMember(user_id=user_id, barbershop_id=barbershop_id, roles=roles)

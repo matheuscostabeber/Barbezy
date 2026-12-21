@@ -52,7 +52,7 @@ def test_excecao_nao_tratada_500_e_sentry(sentry: SentryEmMemoria) -> None:
 
     assert resposta.status_code == 500
     assert resposta.json() == {
-        "code": "ERRO_INTERNO",
+        "code": "INTERNAL_ERROR",
         "message": "Algo deu errado, tente de novo",
     }
     assert "segredo-interno" not in resposta.text

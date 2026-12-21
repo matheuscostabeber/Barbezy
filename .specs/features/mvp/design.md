@@ -295,13 +295,15 @@ Tabela fechada de transições (AGD-09). Toda transição passa por `transiciona
 
 ## Error Handling Strategy
 
+Todo erro da API responde `{"code": "...", "message": "..."}` (`app/core/errors.py`). `code` é estável e em inglês (AD-015), para o frontend decidir o que fazer; `message` é em português e pode ir direto para a tela. Erros de validação (422) trazem também `errors: [{field, type}]`, sem o valor enviado. Códigos genéricos: `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405), `VALIDATION_ERROR` (422), `INTERNAL_ERROR` (500).
+
 | Error Scenario | Handling | User Impact |
 | --- | --- | --- |
 | Conflito de slot (23P01) | 409 + 3 sugestões | "Esse horário acabou de ser reservado" + chips de horários |
 | Requisição de criação repetida | Mesmo agendamento pela `Idempotency-Key` | Nenhum (clique duplo não duplica) |
-| Transição inválida | 409 `TRANSICAO_INVALIDA` | Toast com o estado atual |
-| Cancelar após o início | 409 `FORA_DO_PRAZO` | "Esse atendimento já começou" |
-| Remarcar dentro da janela | 409 `FORA_DO_PRAZO` | "Remarcação só até X h antes" |
+| Transição inválida | 409 `INVALID_TRANSITION` | Toast com o estado atual |
+| Cancelar após o início | 409 `OUT_OF_WINDOW` | "Esse atendimento já começou" |
+| Remarcar dentro da janela | 409 `OUT_OF_WINDOW` | "Remarcação só até X h antes" |
 | E-mail falha | 3 tentativas com backoff; depois registra e alerta no Sentry | Nenhum no agendamento |
 | Rate limit | 429 + `Retry-After` | "Muitas tentativas, aguarde X min" |
 | Recurso de outro tenant | 404 (nunca 403) | "Não encontrado" |
