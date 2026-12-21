@@ -18,8 +18,14 @@ depends_on: str | Sequence[str] | None = ${repr(depends_on)}
 
 
 def upgrade() -> None:
+    # Tudo criado como app_owner: ele fica dono, e a API (app_user) recebe acesso pelos
+    # privilégios padrão da 0001. Sem isso, a tabela nasce sem acesso para a API.
+    op.execute("SET ROLE app_owner")
     ${upgrades if upgrades else "pass"}
+    op.execute("RESET ROLE")
 
 
 def downgrade() -> None:
+    op.execute("SET ROLE app_owner")
     ${downgrades if downgrades else "pass"}
+    op.execute("RESET ROLE")
