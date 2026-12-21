@@ -60,7 +60,7 @@ Fases em ordem; dentro de uma fase, na ordem dos diagramas. Dependências entre 
 
 | Phase | Tema | Tasks |
 | --- | --- | --- |
-| 1 | Fundação | T3–T9 |
+| 1 | Fundação | T3–T9, T67–T68 |
 | 2 | Regras puras | T12–T17 |
 | 3 | Login | T18–T24 |
 | 4 | Catálogo | T25–T30 |
@@ -69,7 +69,7 @@ Fases em ordem; dentro de uma fase, na ordem dos diagramas. Dependências entre 
 | 7 | LGPD e resumo | T42–T46 |
 | 8 | Site público | T66, T47–T54 |
 | 9 | Painel | T55–T61 |
-| 10 | Deploy e lançamento | T10–T11, T62–T65 |
+| 10 | Deploy e lançamento | T10–T11, T62–T65, T69 |
 
 ---
 
@@ -83,6 +83,7 @@ Fase 0 (T1-T2, mini-projetos em `learning/`) removida em 2026-11-29 (AD-013). A 
 T3 -> T4 -> T6 -> T7 -> T8
 T3 -> T5 -> T6
 T3 -> T9
+T5 -> T67 -> T68
 ```
 
 #### T3: Esqueleto do repositório + Makefile
@@ -169,6 +170,31 @@ T3 -> T9
 - [ ] PR de teste roda verde
 **Tests**: none
 **Gate**: build
+
+#### T67: Tracing do Sentry
+**What**: Ligar o tracing no `sentry_sdk.init` com `traces_sample_rate` 0.1 (variável `SENTRY_TRACES_SAMPLE_RATE`, padrão 0.1).
+**Where**: `backend/app/main.py`
+**Depends on**: T5
+**Requirement**: NFR-06
+**Quem escreve**: Claude (explicando)
+**Você aprende**: o que é um trace e um span, por que medir só uma amostra, como achar uma rota lenta no painel do Sentry.
+**Done when**:
+- [ ] Com `SENTRY_DSN` definido, o Sentry é iniciado com `traces_sample_rate` 0.1 (mock)
+**Tests**: integration
+**Gate**: full
+
+#### T68: Logs estruturados em JSON
+**What**: Configuração do `logging` que escreve uma linha JSON por log no stdout (horário, nível, origem, mensagem) e troca e-mails e telefones por `[removido]`; ligada na criação do app.
+**Where**: `backend/app/core/logging.py`
+**Depends on**: T67
+**Requirement**: NFR-07, NFR-08
+**Quem escreve**: Claude (explicando)
+**Você aprende**: por que logar em JSON, níveis de log, stdout em container, como não vazar dado pessoal em log (LGPD).
+**Done when**:
+- [ ] Um log vira uma linha JSON válida com os 4 campos
+- [ ] E-mail e telefone na mensagem saem como `[removido]`
+**Tests**: unit
+**Gate**: quick
 
 ### Phase 2: Regras puras
 
@@ -861,6 +887,7 @@ T10 e T11 vieram da Fase 1 em 2026-12-17 (AD-014): a VPS e o domínio só entram
 
 ```
 T10 -> T11 -> T62 -> T63
+T10 -> T69
 T64
 T65
 ```
@@ -936,6 +963,18 @@ T65
 **Você aprende**: o que se procura numa revisão de segurança, como priorizar achados.
 **Done when**:
 - [ ] Nenhum achado de severidade alta em aberto
+**Tests**: none
+**Gate**: build
+
+#### T69: Monitor de uptime
+**What**: Monitor HTTP no UptimeRobot (plano grátis, a cada 5 min) chamando `https://<dominio>/api/health`, com alerta por e-mail para o dono; item marcado no rollout.
+**Where**: `.specs/features/mvp/rollout.md`
+**Depends on**: T10
+**Requirement**: NFR-09
+**Quem escreve**: Você cria a conta e o monitor; Claude (explicando) guia os passos e atualiza o rollout
+**Você aprende**: o que é monitoramento de uptime, por que ele roda fora da VPS, como testar um alerta.
+**Done when**:
+- [ ] Parar a API em produção gera e-mail de alerta; ao subir de novo, chega o aviso de volta
 **Tests**: none
 **Gate**: build
 
@@ -1159,11 +1198,23 @@ Proof: `bash infra/scripts/restore-check.sh`
 **C72** - Exceção não tratada responde 500 sem detalhes e é registrada no Sentry (NFR-05, AC 5)
 Proof: run int | test_errors.py::test_excecao_nao_tratada_500_e_sentry PASSED
 
+**C73** - Com `SENTRY_DSN` definido, o Sentry é iniciado com `traces_sample_rate` 0.1 (NFR-06, AC 6)
+Proof: run int | test_errors.py::test_sentry_amostra_10_por_cento_dos_traces PASSED
+
+**C74** - Um log da API sai como uma linha JSON no stdout com horário, nível, origem e mensagem (NFR-07, AC 7)
+Proof: run unit | test_logging.py::test_log_sai_em_json_no_stdout PASSED
+
+**C75** - E-mail e telefone num log saem como `[removido]` (NFR-08, AC 8)
+Proof: run unit | test_logging.py::test_log_troca_email_e_telefone_por_removido PASSED
+
+**C76** - API parada em produção gera e-mail de alerta do UptimeRobot (NFR-09, AC 9)
+Proof: walk - parar o container da API na VPS e receber o e-mail do UptimeRobot; subir de novo e receber o aviso de volta
+
 ---
 
 ## Handoff
 
-**Settled mid-build:** 2026-11-29 - Fase 0 sem make: T1 e T2 usam o gate `cd learning && uv run pytest -v` e `**Build**` fica `uv --version` até a T3 (user: "Não usaremos somente UV por enquanto? já que iremos começar com python"). Execução inline, sem sub-agentes (user: "Aqui na conversa"). 2026-11-29 - AD-013: Claude escreve todo o código e explica; Fase 0 removida; a execução começa na T3 (user: "Na maioria das vezes eu não irei fazer o código na mão. Você irá fazer o código e irá me explicar cada parte e eu irei revisar. Quando eu quiser escrever o código na mão, eu vou sinalizar. E eu quero pular essa parte de learning."). 2026-12-17 - AD-014: T10 e T11 (VPS, domínio, deploy) movidas para a Fase 10, depois de todo o código (user: "Eu quero deixar essa parte do VPS somente lá para quando eu for fazer o deploy da aplicação. Não tem como eu implementar todo o projeto para depois ir para essa parte da VPS?"). 2026-12-21 - T66 (revisão das telas do FigCraft para o MVP) adicionada antes da T47 (user: "sim, adiciona a task de revisão das telas"). 2026-12-21 - fluxo git: branch por task a partir da `develop`, commits em português, push e PR para a `develop` ao fim de cada task (user: "Cada task nova começa numa branch nova, criada a partir da develop atualizada. Ao concluir a task, fazer commits atômicos (Conventional Commits, em português e no infinitivo), dar push e abrir PR para a develop, nunca para a main."). 2026-12-21 - T4: Postgres do Docker exposto na porta 5433 do host, porque a 5432 já é usada por um Postgres instalado no Windows.
+**Settled mid-build:** 2026-11-29 - Fase 0 sem make: T1 e T2 usam o gate `cd learning && uv run pytest -v` e `**Build**` fica `uv --version` até a T3 (user: "Não usaremos somente UV por enquanto? já que iremos começar com python"). Execução inline, sem sub-agentes (user: "Aqui na conversa"). 2026-11-29 - AD-013: Claude escreve todo o código e explica; Fase 0 removida; a execução começa na T3 (user: "Na maioria das vezes eu não irei fazer o código na mão. Você irá fazer o código e irá me explicar cada parte e eu irei revisar. Quando eu quiser escrever o código na mão, eu vou sinalizar. E eu quero pular essa parte de learning."). 2026-12-17 - AD-014: T10 e T11 (VPS, domínio, deploy) movidas para a Fase 10, depois de todo o código (user: "Eu quero deixar essa parte do VPS somente lá para quando eu for fazer o deploy da aplicação. Não tem como eu implementar todo o projeto para depois ir para essa parte da VPS?"). 2026-12-21 - T66 (revisão das telas do FigCraft para o MVP) adicionada antes da T47 (user: "sim, adiciona a task de revisão das telas"). 2026-12-21 - fluxo git: branch por task a partir da `develop`, commits em português, push e PR para a `develop` ao fim de cada task (user: "Cada task nova começa numa branch nova, criada a partir da develop atualizada. Ao concluir a task, fazer commits atômicos (Conventional Commits, em português e no infinitivo), dar push e abrir PR para a develop, nunca para a main."). 2026-12-21 - T4: Postgres do Docker exposto na porta 5433 do host, porque a 5432 já é usada por um Postgres instalado no Windows. 2026-12-21 - observabilidade básica: NFR-06 a NFR-09 e tasks T67–T69 (user: "registra isso como uma task nova na spec"); tracing com 10% de amostragem, logo após a T5; logs nunca com dados pessoais; monitor no UptimeRobot (respostas do usuário: "10%", "Logo após a T5", "Nunca", "UptimeRobot"). Mudança na spec e nas tasks aprovada em 2026-12-21 (user: "eu aprovo, pode commitar e abrir o PR").
 **Dispatched:** none
 **Walked:** none
 
@@ -1181,11 +1232,11 @@ Verificado por `validate_tasks.py` (paridade intra-fase; dependências entre fas
 
 | Task | Layer | Matrix | Task | Status |
 | --- | --- | --- | --- | --- |
-| T3, T4, T9, T10, T11, T48, T65, T66 | config/infra/docs/cliente gerado | none | none | ✅ |
+| T3, T4, T9, T10, T11, T48, T65, T66, T69 | config/infra/docs/cliente gerado | none | none | ✅ |
 | T6, T7, T18, T25, T31 | migrations/RLS | integration | integration | ✅ |
-| T5, T8, T19–T24, T26–T30, T32–T38, T40–T46 | rotas/serviços/worker | integration | integration | ✅ |
+| T5, T8, T19–T24, T26–T30, T32–T38, T40–T46, T67 | rotas/serviços/worker | integration | integration | ✅ |
 | T12–T17 | domínio/schemas | unit | unit | ✅ |
-| T39 | adapter puro | unit | unit | ✅ |
+| T39, T68 | adapter puro | unit | unit | ✅ |
 | T47 | componentes UI | unit | unit | ✅ |
 | T49–T61 | telas web | e2e | e2e | ✅ |
 | T62 | backup | integration | integration | ✅ |
