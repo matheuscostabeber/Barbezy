@@ -179,7 +179,7 @@ T5 -> T67 -> T68
 **Quem escreve**: Claude (explicando)
 **Você aprende**: o que é um trace e um span, por que medir só uma amostra, como achar uma rota lenta no painel do Sentry.
 **Done when**:
-- [ ] Com `SENTRY_DSN` definido, o Sentry é iniciado com `traces_sample_rate` 0.1 (mock)
+- [x] Com `SENTRY_DSN` definido, o Sentry é iniciado com `traces_sample_rate` 0.1 (mock)
 **Tests**: integration
 **Gate**: full
 

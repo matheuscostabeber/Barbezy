@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,6 +12,9 @@ class Settings(BaseSettings):
     ambiente: str = "local"
     # Vazio = Sentry desligado (o normal na máquina local).
     sentry_dsn: str | None = None
+    # Fração das requisições cujo tempo vai para o Sentry (0.1 = 10%). Medir tudo custaria
+    # caro na cota grátis do Sentry e não muda o retrato das rotas lentas.
+    sentry_traces_sample_rate: float = Field(default=0.1, ge=0, le=1)
 
 
 @lru_cache

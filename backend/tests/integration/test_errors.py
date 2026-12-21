@@ -1,6 +1,7 @@
 """NFR-05: exceção não tratada responde 500 sem detalhes internos e é registrada no Sentry."""
 
 from collections.abc import Iterator
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -63,3 +64,24 @@ def test_excecao_nao_tratada_500_e_sentry(sentry: SentryEmMemoria) -> None:
     assert len(excecoes) == 1
     assert excecoes[0]["type"] == "RuntimeError"
     assert excecoes[0]["value"] == "senha do banco: segredo-interno"
+
+
+@pytest.fixture
+def desliga_sentry_no_fim() -> Iterator[None]:
+    yield
+    sentry_sdk.get_client().close()
+    sentry_sdk.init()
+
+
+def test_sentry_amostra_10_por_cento_dos_traces(
+    desliga_sentry_no_fim: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # NFR-06: só o SENTRY_DSN definido, como em produção; a taxa vem do padrão.
+    # Pasta vazia e variável removida: um backend/.env local não muda o resultado.
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("SENTRY_TRACES_SAMPLE_RATE", raising=False)
+    create_app(Settings(sentry_dsn="https://chave@sentry.invalid/1"))
+
+    opcoes = sentry_sdk.get_client().options
+    assert sentry_sdk.get_client().is_active()
+    assert opcoes["traces_sample_rate"] == 0.1
