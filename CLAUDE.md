@@ -7,6 +7,7 @@ SaaS multi-tenant para barbearias: backend FastAPI (`backend/`), frontend React/
 - Escreva em português (pt-BR). O dono do projeto trabalha sozinho e não é especialista: explique jargão e apresente cada escolha técnica como trade-off simples (custo, esforço, risco).
 - Toda task de `.specs/features/*/tasks.md` é implementada com a skill `tlc-spec-driven`. Ative a skill pelo nome antes de começar e siga o fluxo Execute e as Critical Rules dela. Isso vale mesmo quando o pedido for só "faz a T4".
 - O Claude escreve o código e depois explica as partes importantes (o quê, por quê e o trade-off), seguindo a linha "Você aprende" da task. O usuário revisa. Só passe código para o usuário digitar quando ele pedir isso naquela task (AD-013 em `.specs/STATE.md`).
+- Escreva todo identificador novo (variáveis, funções, classes e arquivos) em inglês. Não traduza nem renomeie identificadores que já existem. Comentários, commits e PRs continuam em português.
 
 ## Git e PR
 
