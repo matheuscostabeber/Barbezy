@@ -1,10 +1,14 @@
-"""Cria o app FastAPI: rotas, Sentry e o handler de erro genérico."""
+"""Cria o app FastAPI: rotas, banco, Sentry e o handler de erro genérico."""
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 import sentry_sdk
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.core.config import Settings, get_settings
+from app.core.db import create_engine, create_session_factory
 from app.core.logging import configurar_logging
 
 ERRO_INTERNO = {"code": "ERRO_INTERNO", "message": "Algo deu errado, tente de novo"}
@@ -37,7 +41,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             },
         )
 
-    app = FastAPI(title="Barbezy API", openapi_url="/api/openapi.json", docs_url="/api/docs")
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        # Uma engine (com seu pool de conexões) por processo: criada quando a API sobe e
+        # fechada quando ela para.
+        engine = create_engine(settings.database_url)
+        app.state.session_factory = create_session_factory(engine)
+        yield
+        await engine.dispose()
+
+    app = FastAPI(
+        title="Barbezy API",
+        openapi_url="/api/openapi.json",
+        docs_url="/api/docs",
+        lifespan=lifespan,
+    )
     app.add_exception_handler(Exception, erro_nao_tratado)
 
     @app.get("/api/health")
