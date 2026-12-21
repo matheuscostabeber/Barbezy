@@ -132,7 +132,7 @@ T5 -> T67 -> T68
 **Quem escreve**: Claude (explicando)
 **Você aprende**: migrations (por que versionar o banco), `alembic upgrade/downgrade`, roles do Postgres.
 **Done when**:
-- [ ] Migration aplica e reverte em banco limpo (testcontainers)
+- [x] Migration aplica e reverte em banco limpo (testcontainers)
 **Tests**: integration
 **Gate**: full
 

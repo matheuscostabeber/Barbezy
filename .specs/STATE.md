@@ -125,10 +125,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/mvp`
-- **Phase / Task**: Fase 1. T3, T4, T5 e T67 feitas e na `develop`. T68 feita, no PR da branch `feat/t68-logs-json`, aguardando merge.
-- **Completed**: T3, T4, T5, T67, T68 (T68 ainda sem merge)
+- **Phase / Task**: Fase 1. T3, T4, T5, T67 e T68 feitas e na `develop`. T6 feita, no PR da branch `feat/t6-banco-alembic`, aguardando merge.
+- **Completed**: T3, T4, T5, T67, T68, T6 (T6 ainda sem merge)
 - **In-progress** (file:line): none
-- **Next step**: depois do merge da T68: T6 (banco, Alembic e schema base). Remover o `backend/tests/conftest.py` (exit 5 → 0) na T6, como prometido no PR #2.
+- **Next step**: depois do merge da T6: T7 (RLS + teste-guardião). Migrations no banco local: `make migrate`.
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: uma por task a partir da `develop`; PR para a `develop` (regras no `CLAUDE.md`)

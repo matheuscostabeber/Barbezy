@@ -2,7 +2,7 @@
 BACKEND = uv --directory backend
 FRONTEND = pnpm --dir frontend
 
-.PHONY: install lint typecheck build test-unit test-int test-e2e gen-api dev
+.PHONY: install lint typecheck build test-unit test-int test-e2e gen-api dev migrate
 
 install:
 	$(BACKEND) sync
@@ -35,3 +35,7 @@ gen-api:
 
 dev:
 	$(BACKEND) run fastapi dev app/main.py
+
+# Aplica as migrations no banco da DATABASE_URL (padrão: docker compose local).
+migrate:
+	$(BACKEND) run alembic upgrade head
