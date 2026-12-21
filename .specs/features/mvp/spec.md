@@ -428,7 +428,7 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 | AUTH-05 | P1: Autenticação | Tasks | Pending |
 | AUTH-06 | P1: Autenticação | Tasks | Pending |
 | AUTH-07 | P1: Autenticação | Tasks | Pending |
-| AUTH-08 | P1: Autenticação | Tasks | Pending |
+| AUTH-08 | P1: Autenticação | Tasks | Implementing |
 | AUTH-09 | P1: Autenticação | Tasks | Pending |
 | AUTH-10 | P1: Autenticação | Tasks | Pending |
 | AUTH-11 | P1: Autenticação | Tasks | Pending |

@@ -163,7 +163,7 @@ Repositório vazio (greenfield). Reuso vem de bibliotecas:
 ### Tenancy (`backend/app/core/tenancy.py`)
 - **Purpose**: Resolver o tenant do request e aplicar isolamento.
 - **Interfaces**:
-  - Dependência `tenant_session(barbearia_id)`: abre transação e executa `SELECT set_config('app.barbearia_id', :id, true)`. `SET LOCAL` não aceita parâmetro vinculado no asyncpg, por isso `set_config(..., true)`, que tem o mesmo efeito local à transação.
+  - Dependência `tenant_session(barbearia_id)`: abre transação e executa `SELECT set_config('app.barbershop_id', :id, true)`. `SET LOCAL` não aceita parâmetro vinculado no asyncpg, por isso `set_config(..., true)`, que tem o mesmo efeito local à transação.
   - Dependência `membro_atual`: valida o vínculo do usuário com a barbearia; responde 404 quando não há vínculo.
 - **Roles do banco**: `app_owner` (dono das tabelas, roda migrations), `app_user` (API e worker, sem BYPASSRLS), `app_admin` (crons cross-tenant e admin, com BYPASSRLS, uso auditado). Tabelas de tenant com `FORCE ROW LEVEL SECURITY`.
 
@@ -222,47 +222,51 @@ Repositório vazio (greenfield). Reuso vem de bibliotecas:
 
 ## Data Models
 
-Todas as tabelas de tenant têm `barbearia_id` + policy RLS `USING (barbearia_id = current_setting('app.barbearia_id')::uuid)`. Horários em `timestamptz` (UTC). Notação abaixo é a forma dos models SQLAlchemy.
+Nomes do banco e do código em inglês (AD-015); o texto da spec e as telas seguem em português. Tabelas no plural em snake_case (`users`, `barbershops`, `members`...).
+
+Todas as tabelas de tenant têm `barbershop_id` + policy RLS `USING (barbershop_id = current_setting('app.barbershop_id')::uuid)`. Horários em `timestamptz` (UTC). Notação abaixo é a forma dos models SQLAlchemy.
 
 ```python
 # Identidade (global, sem RLS de tenant)
-class Usuario:      id: UUID; nome: str; email: str | None; senha_hash: str | None; totp_secret_enc: str | None
-                    opt_out_lembretes: bool; anonimizado_em: datetime | None; criado_em: datetime
-class Identidade:   id: UUID; usuario_id: UUID; provedor: Literal["google"]; sub: str        # unique(provedor, sub)
-class Sessao:       id: UUID; usuario_id: UUID; token_hash: str; criado_em: datetime; ultimo_uso_em: datetime
-                    expira_em: datetime; revogado_em: datetime | None; user_agent: str
-class Otp:          id: UUID; email: str; codigo_hash: str; tentativas: int; expira_em: datetime; usado_em: datetime | None
+class User:         id: UUID; name: str; email: str | None; password_hash: str | None; totp_secret_enc: str | None
+                    reminders_opt_out: bool; anonymized_at: datetime | None; created_at: datetime
+class Identity:     id: UUID; user_id: UUID; provider: Literal["google"]; sub: str            # unique(provider, sub)
+class Session:      id: UUID; user_id: UUID; token_hash: str; created_at: datetime; last_used_at: datetime
+                    expires_at: datetime; revoked_at: datetime | None; user_agent: str
+class Otp:          id: UUID; email: str; code_hash: str; attempts: int; expires_at: datetime; used_at: datetime | None
 
 # Tenant
-class Barbearia:    id: UUID; slug: str; slug_alterado_em: datetime | None; nome: str; fuso: str
-                    logo_url: str | None; capa_url: str | None; cor_destaque: str
-                    antecedencia_min_min: int = 120; antecedencia_max_dias: int = 30; janela_remarcacao_min: int = 240
-                    suspensa_em: datetime | None
-class SlugAntigo:   slug: str; barbearia_id: UUID; valido_ate: datetime
-class Membro:       id: UUID; barbearia_id: UUID; usuario_id: UUID; papel: Literal["dono", "barbeiro"]; ativo: bool
-class Convite:      id: UUID; barbearia_id: UUID; email: str; token_hash: str; expira_em: datetime; usado_em: datetime | None
-class FaixaJornada: id: UUID; barbearia_id: UUID; membro_id: UUID; dia_semana: int; inicio: time; fim: time
-class Bloqueio:     id: UUID; barbearia_id: UUID; membro_id: UUID | None; periodo: TSTZRANGE; motivo: str | None
-class Servico:      id: UUID; barbearia_id: UUID; nome: str; descricao: str | None
-                    categoria: Literal["cabelo", "barba", "combo", "outros"]; duracao_min: int; preco_centavos: int
-                    foto_url: str | None; ativo: bool
-class ServicoMembro: servico_id: UUID; membro_id: UUID; barbearia_id: UUID; habilitado: bool
-                     preco_centavos: int | None; duracao_min: int | None
+class Barbershop:   id: UUID; slug: str; slug_changed_at: datetime | None; name: str; timezone: str
+                    logo_url: str | None; cover_url: str | None; accent_color: str
+                    min_notice_min: int = 120; max_advance_days: int = 30; reschedule_window_min: int = 240
+                    suspended_at: datetime | None
+class OldSlug:      slug: str; barbershop_id: UUID; valid_until: datetime
+class Member:       id: UUID; barbershop_id: UUID; user_id: UUID; role: Literal["owner", "barber"]; active: bool
+class Invite:       id: UUID; barbershop_id: UUID; email: str; token_hash: str; expires_at: datetime; used_at: datetime | None
+class WorkingHours: id: UUID; barbershop_id: UUID; member_id: UUID; weekday: int; start: time; end: time
+class Block:        id: UUID; barbershop_id: UUID; member_id: UUID | None; period: TSTZRANGE; reason: str | None
+class Service:      id: UUID; barbershop_id: UUID; name: str; description: str | None
+                    category: Literal["haircut", "beard", "combo", "other"]; duration_min: int; price_cents: int
+                    photo_url: str | None; active: bool
+class ServiceMember: service_id: UUID; member_id: UUID; barbershop_id: UUID; enabled: bool
+                     price_cents: int | None; duration_min: int | None
 
-class Agendamento:  id: UUID; barbearia_id: UUID; cliente_id: UUID | None; membro_id: UUID; servico_id: UUID
-                    periodo: TSTZRANGE; preco_centavos: int; duracao_min: int           # congelados
-                    status: Literal["CONFIRMADO", "CONCLUIDO", "CANCELADO_CLIENTE", "CANCELADO_BARBEARIA", "NO_SHOW"]
-                    forma_pagamento_local: Literal["dinheiro", "pix", "cartao"] | None
-                    idempotency_key: str; criado_em: datetime
-# EXCLUDE USING gist (membro_id WITH =, periodo WITH &&) WHERE (status IN ('CONFIRMADO','CONCLUIDO','NO_SHOW'))
-# UNIQUE (barbearia_id, idempotency_key)
+class Appointment:  id: UUID; barbershop_id: UUID; client_id: UUID | None; member_id: UUID; service_id: UUID
+                    period: TSTZRANGE; price_cents: int; duration_min: int              # congelados
+                    status: Literal["CONFIRMED", "COMPLETED", "CANCELED_BY_CLIENT", "CANCELED_BY_SHOP", "NO_SHOW"]
+                    onsite_payment_method: Literal["cash", "pix", "card"] | None
+                    idempotency_key: str; created_at: datetime
+# EXCLUDE USING gist (member_id WITH =, period WITH &&) WHERE (status IN ('CONFIRMED','COMPLETED','NO_SHOW'))
+# UNIQUE (barbershop_id, idempotency_key)
 
-class Outbox:       id: int; barbearia_id: UUID | None; tipo: str; payload: dict; publicado_em: datetime | None
-class AuditLog:     id: int; barbearia_id: UUID | None; autor_id: UUID; acao: str; alvo: str
-                    antes: dict | None; depois: dict | None; em: datetime
+class Outbox:       id: int; barbershop_id: UUID | None; type: str; payload: dict; published_at: datetime | None
+class AuditLog:     id: int; barbershop_id: UUID | None; actor_id: UUID; action: str; target: str
+                    before: dict | None; after: dict | None; at: datetime
 ```
 
-**Relationships**: Barbearia 1—N Membro, Servico, Agendamento; Membro N—N Servico via ServicoMembro; Usuario 1—N Membro (papéis acumuláveis).
+**Relationships**: Barbershop 1—N Member, Service, Appointment; Member N—N Service via ServiceMember; User 1—N Member (papéis acumuláveis).
+
+Correspondência com a spec: barbearia = barbershop, membro = member, dono = owner, barbeiro = barber, agendamento = appointment, CONFIRMADO = CONFIRMED, CONCLUIDO = COMPLETED, CANCELADO_CLIENTE = CANCELED_BY_CLIENT, CANCELADO_BARBEARIA = CANCELED_BY_SHOP.
 
 **Fase 2** adiciona por migration: `PENDENTE_PAGAMENTO` e `EXPIRADO` no status, `hold_expira_em`, tabelas `pagamento`, `assinatura`, `uso_mensal`, `webhook_evento`, colunas Stripe e plano em `barbearia`.
 
@@ -336,4 +340,4 @@ Tabela fechada de transições (AGD-09). Toda transição passa por `transiciona
 | Monólito modular | FastAPI único + worker arq | Uma pessoa, uma VPS; módulos por domínio permitem extrair depois |
 | Infra | VPS Hostinger + Cloudflare DNS | Decisão do usuário (D15) |
 
-Project-level → STATE.md AD-001..AD-013.
+Project-level → STATE.md AD-001..AD-015.

@@ -114,13 +114,21 @@
 - **Date**: 2026-12-17
 - **Status**: active
 
+### AD-015
+- **Decision**: Identificadores novos em inglês, inclusive no banco: tabelas, colunas e valores (`users`, `barbershops`, `members`, `role` = `owner`/`barber`, status `CONFIRMED`...). O texto da spec e as telas seguem em português; o design.md tem a correspondência. Identificadores que já existem no código (ex.: `ambiente`, `configurar_logging`) não são renomeados.
+- **Reason**: Regra do `CLAUDE.md` (identificadores em inglês) e escolha do usuário em 2026-12-21, antes da primeira migration: "Inglês (Recomendado)".
+- **Trade-off**: A spec (português) e o código (inglês) usam nomes diferentes para o mesmo conceito; a tabela de correspondência no design.md evita confusão. Trocar depois exigiria migrar dados.
+- **Scope**: design.md (Data Models), migrations, models, API
+- **Date**: 2026-12-21
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: `.specs/features/mvp`
-- **Phase / Task**: Fase 1. T3, T4, T5 e T67 feitas e na `develop`. T68 feita, no PR da branch `feat/t68-logs-json`, aguardando merge.
-- **Completed**: T3, T4, T5, T67, T68 (T68 ainda sem merge)
+- **Phase / Task**: Fase 1. T3, T4, T5, T67 e T68 feitas e na `develop`. T6 feita, no PR da branch `feat/t6-banco-alembic`, aguardando merge.
+- **Completed**: T3, T4, T5, T67, T68, T6 (T6 ainda sem merge)
 - **In-progress** (file:line): none
-- **Next step**: depois do merge da T68: T6 (banco, Alembic e schema base). Remover o `backend/tests/conftest.py` (exit 5 → 0) na T6, como prometido no PR #2.
+- **Next step**: depois do merge da T6: T7 (RLS + teste-guardião). Migrations no banco local: `make migrate`.
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: uma por task a partir da `develop`; PR para a `develop` (regras no `CLAUDE.md`)
