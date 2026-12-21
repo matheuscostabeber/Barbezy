@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.core.config import Settings, get_settings
+from app.core.logging import configurar_logging
 
 ERRO_INTERNO = {"code": "ERRO_INTERNO", "message": "Algo deu errado, tente de novo"}
 
@@ -18,6 +19,7 @@ async def erro_nao_tratado(request: Request, exc: Exception) -> JSONResponse:
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
+    configurar_logging()
     if settings.sentry_dsn:
         sentry_sdk.init(
             dsn=settings.sentry_dsn,

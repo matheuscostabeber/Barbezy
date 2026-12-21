@@ -1,5 +1,7 @@
-"""NFR-05: exceção não tratada responde 500 sem detalhes internos e é registrada no Sentry."""
+"""NFR-05, NFR-06 e NFR-08: erro 500 genérico, Sentry com tracing e sem dados pessoais."""
 
+import json
+import logging
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -85,3 +87,32 @@ def test_sentry_amostra_10_por_cento_dos_traces(
     opcoes = sentry_sdk.get_client().options
     assert sentry_sdk.get_client().is_active()
     assert opcoes["traces_sample_rate"] == 0.1
+
+
+def test_logs_enviados_ao_sentry_saem_sem_dados_pessoais(
+    desliga_sentry_no_fim: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # NFR-08: o que vai ao Sentry junto com um erro também não pode levar e-mail nem
+    # telefone de um log. O Sentry é iniciado pelo próprio create_app, como em produção.
+    transporte = SentryEmMemoria()
+    init_original = sentry_sdk.init
+    monkeypatch.setattr(
+        sentry_sdk, "init", lambda **opcoes: init_original(transport=transporte, **opcoes)
+    )
+    app = create_app(Settings(sentry_dsn="https://chave@sentry.invalid/1"))
+    # Montados em tempo de execução, como dados reais: o Sentry manda as linhas de código
+    # ao redor do erro, e um e-mail escrito no código apareceria ali.
+    email, telefone = "ana" + "@exemplo.com", "(11) 98765" + "-4321"
+
+    @app.get("/api/explode")
+    async def explode() -> None:
+        logging.getLogger("app.agenda").info("lembrete para %s, %s", email, telefone)
+        raise RuntimeError("falhou")
+
+    TestClient(app, raise_server_exceptions=False).get("/api/explode")
+    sentry_sdk.flush()
+
+    enviado = json.dumps(transporte.eventos)
+    assert "RuntimeError" in enviado  # o erro chegou ao Sentry
+    assert email not in enviado
+    assert telefone not in enviado
