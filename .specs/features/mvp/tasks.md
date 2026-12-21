@@ -118,7 +118,7 @@ T5 -> T67 -> T68
 **Quem escreve**: Claude (explicando)
 **Você aprende**: estrutura de um app FastAPI real, variáveis de ambiente, exception handlers, middleware.
 **Done when**:
-- [ ] Health responde 200; exceção não tratada responde 500 sem stack trace e chama o Sentry (mock)
+- [x] Health responde 200; exceção não tratada responde 500 sem stack trace e chama o Sentry (mock)
 **Tests**: integration
 **Gate**: full
 
