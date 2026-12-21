@@ -4,6 +4,8 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi[standard]>=0.165.0",
+    "pydantic-settings>=2.16.3",
+    "sentry-sdk>=3.0.1",
 ]
 
 [dependency-groups]
@@ -26,3 +28,4 @@ strict = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
