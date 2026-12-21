@@ -19,6 +19,8 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 - **Claude (explicando):** padrão de todas as tasks.
 - **Você (guiado):** só quando você sinalizar, numa task específica. Claude explica o conceito e o plano, você escreve, Claude revisa. A mudança fica registrada em `## Handoff`.
 
+**Nomes (AD-015):** identificadores novos em inglês, inclusive tabelas e colunas; as tasks das fases seguintes são ajustadas quando chegarem. Correspondência no design.md.
+
 **Branching:** uma branch por task (`feat/t<N>-<slug>`) a partir da `develop` atualizada; commits Conventional Commits em português, no infinitivo; push e PR para a `develop` (nunca para a `main`) ao fim de cada task, com revisão `open-code-review-delegate` antes; `.specs/` é versionado e atualizado no mesmo commit da task.
 
 **Tools:** MCP `figcraft` para consultar telas nas tasks de UI (Phases 8–9). Skill `tlc-spec-driven` em todas; `/security-review` na T65.
@@ -123,7 +125,7 @@ T5 -> T67 -> T68
 **Gate**: full
 
 #### T6: Banco, Alembic e schema base
-**What**: Engine e sessão assíncronas, Alembic configurado, migration com `usuario`, `barbearia`, `membro` e os roles `app_owner`, `app_user`, `app_admin`.
+**What**: Engine e sessão assíncronas, Alembic configurado, migration com `users`, `barbershops`, `members` e os roles `app_owner`, `app_user`, `app_admin`.
 **Where**: `backend/alembic/versions/0001_base.py`
 **Depends on**: T4, T5
 **Requirement**: AUTH-08
@@ -135,20 +137,20 @@ T5 -> T67 -> T68
 **Gate**: full
 
 #### T7: Policies RLS + teste-guardião
-**What**: RLS com `FORCE ROW LEVEL SECURITY` em `membro`; teste que falha se qualquer tabela com coluna `barbearia_id` não tiver RLS e policy.
+**What**: RLS com `FORCE ROW LEVEL SECURITY` em `members`; teste que falha se qualquer tabela com coluna `barbershop_id` não tiver RLS e policy.
 **Where**: `backend/alembic/versions/0002_rls.py`
 **Depends on**: T6
 **Requirement**: AUTH-08
 **Quem escreve**: Claude (explicando)
 **Você aprende**: Row Level Security, por que é a segunda barreira contra vazamento entre barbearias.
 **Done when**:
-- [ ] Com `app.barbearia_id = A`, `SELECT` em `membro` como `app_user` não retorna linhas de B
+- [ ] Com `app.barbershop_id = A`, `SELECT` em `members` como `app_user` não retorna linhas de B
 - [ ] Teste-guardião falha ao criar tabela de teste sem policy
 **Tests**: integration
 **Gate**: full
 
 #### T8: Sessão por tenant e vínculo do usuário
-**What**: Dependências `tenant_session` (`set_config('app.barbearia_id', id, true)`) e `membro_atual` (404 sem vínculo).
+**What**: Dependências `tenant_session` (`set_config('app.barbershop_id', id, true)`) e `current_member` (404 sem vínculo).
 **Where**: `backend/app/core/tenancy.py`
 **Depends on**: T7
 **Requirement**: AUTH-08, AUTH-09

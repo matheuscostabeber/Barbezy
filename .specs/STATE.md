@@ -114,6 +114,14 @@
 - **Date**: 2026-12-17
 - **Status**: active
 
+### AD-015
+- **Decision**: Identificadores novos em inglês, inclusive no banco: tabelas, colunas e valores (`users`, `barbershops`, `members`, `role` = `owner`/`barber`, status `CONFIRMED`...). O texto da spec e as telas seguem em português; o design.md tem a correspondência. Identificadores que já existem no código (ex.: `ambiente`, `configurar_logging`) não são renomeados.
+- **Reason**: Regra do `CLAUDE.md` (identificadores em inglês) e escolha do usuário em 2026-12-21, antes da primeira migration: "Inglês (Recomendado)".
+- **Trade-off**: A spec (português) e o código (inglês) usam nomes diferentes para o mesmo conceito; a tabela de correspondência no design.md evita confusão. Trocar depois exigiria migrar dados.
+- **Scope**: design.md (Data Models), migrations, models, API
+- **Date**: 2026-12-21
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: `.specs/features/mvp`
