@@ -117,11 +117,12 @@
 ## Handoff
 
 - **Feature**: `.specs/features/mvp`
-- **Phase / Task**: T3 feita (commit c5519c5). VPS e deploy adiados para a Fase 10 (AD-014). Próxima task: T4.
-- **Completed**: none (nenhuma task de código)
+- **Phase / Task**: Fase 1. T3 e T4 feitas e na `develop` (PRs #2 e #3). T5 feita, no PR #5 (`feat/t5-app-fastapi-base`), aguardando merge.
+- **Completed**: T3, T4, T5 (T5 ainda sem merge)
 - **In-progress** (file:line): none
-- **Next step**: T4 (Docker Compose local). Docker já instalado. VPS e domínio só na Fase 10.
+- **Next step**: depois do merge do PR #5: T6 (banco, Alembic e schema base) ou T67 (tracing do Sentry); as duas dependem só da T5. T67 → T68 vieram da observabilidade básica (PR #6).
 - **Blockers**: none
 - **Uncommitted files**: none
-- **Branch**: `feat/1-fundacao` (saiu de `docs/stack-fastapi`, ainda sem merge na `main`; repo github.com/matheuscostabeber/Barbezy)
+- **Branch**: uma por task a partir da `develop`; PR para a `develop` (regras no `CLAUDE.md`)
+- **Ambiente local**: `docker compose -f infra/docker-compose.yml up -d`; Postgres na porta 5433 do host (a 5432 é do Postgres instalado no Windows). Docker Desktop precisa estar aberto.
 - **System design (FigCraft)**: página "System design" atualizada em 2026-11-29 para a stack e o escopo de 2026-11-26.
