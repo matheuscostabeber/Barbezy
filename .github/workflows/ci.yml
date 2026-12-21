@@ -1,0 +1,51 @@
+# CI: roda o gate Build (o mesmo do `make` local) em todo PR e a cada push na develop e na main.
+# Um PR com o job vermelho não deve ser mesclado.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+# Um push novo no mesmo PR cancela a execução antiga, que ficou desatualizada.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: lint, typecheck, build e testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # Backend: uv instala o Python da versão de backend/.python-version.
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      # Frontend: a versão do pnpm vem do campo packageManager de frontend/package.json.
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Instalar dependências
+        run: make install
+
+      # O mesmo gate Build das tasks. Os testes de integração sobem um Postgres com
+      # testcontainers, usando o Docker que já vem na máquina do GitHub.
+      - name: Gate Build
+        run: make lint typecheck build test-unit test-int
+
+      # make gen-api (cliente do frontend gerado do OpenAPI) entra aqui na T48, com falha se o
+      # cliente commitado divergir do gerado.
