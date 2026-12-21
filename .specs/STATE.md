@@ -125,10 +125,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/mvp`
-- **Phase / Task**: Fase 1. T3–T6, T67 e T68 feitas e na `develop`. T7 feita, no PR da branch `feat/t7-rls`, aguardando merge.
-- **Completed**: T3, T4, T5, T6, T67, T68, T7 (T7 ainda sem merge)
+- **Phase / Task**: Fase 1. T3–T7, T67 e T68 feitas e na `develop`. T8 feita, no PR da branch `feat/t8-tenancy`, aguardando merge.
+- **Completed**: T3, T4, T5, T6, T7, T8, T67, T68 (T8 ainda sem merge)
 - **In-progress** (file:line): none
-- **Next step**: depois do merge da T7: T8 (sessão por tenant e `current_member`). Toda tabela nova com `barbershop_id` precisa de RLS forçada + policy (o teste-guardião em `test_rls.py` quebra sem isso).
+- **Next step**: depois do merge da T8: T9 (CI), última da Fase 1. Rotas de barbearia usam `Depends(current_member)` / `Depends(tenant_session)` de `app/core/tenancy.py`; `current_user_id` responde 401 até a T20.
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: uma por task a partir da `develop`; PR para a `develop` (regras no `CLAUDE.md`)
