@@ -34,9 +34,13 @@ async def db_session(request: Request) -> AsyncIterator[AsyncSession]:
         yield session
 
 
-async def tenant_session(
-    barbershop_id: UUID, session: Annotated[AsyncSession, Depends(db_session)]
-) -> AsyncSession:
+# scope="function": o commit acontece ANTES de a resposta sair. No padrão do FastAPI
+# ("request"), ele roda depois; se o commit falhar, o cliente já teria recebido "sucesso".
+# Use sempre DbSession, nunca Depends(db_session) direto.
+DbSession = Annotated[AsyncSession, Depends(db_session, scope="function")]
+
+
+async def tenant_session(barbershop_id: UUID, session: DbSession) -> AsyncSession:
     # set_config(..., true) vale só até o fim da transação, como SET LOCAL; e, ao contrário
     # do SET LOCAL, aceita o id como parâmetro (sem montar SQL com texto do usuário).
     await session.execute(

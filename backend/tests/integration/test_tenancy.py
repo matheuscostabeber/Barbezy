@@ -116,3 +116,32 @@ def test_request_without_login_is_rejected(shops: str) -> None:
         response = client.get(f"/api/barbershops/{SHOP_A}/probe")
 
     assert response.status_code == 401
+
+
+def test_commit_failure_is_reported_to_the_client(shops: str) -> None:
+    # Restrição só conferida no commit: a escrita passa, o COMMIT falha.
+    query(
+        shops,
+        "CREATE TABLE probe_commit (id int, "
+        "CONSTRAINT uq_probe_commit UNIQUE (id) DEFERRABLE INITIALLY DEFERRED)",
+        "GRANT INSERT ON probe_commit TO app_user",
+    )
+    app = create_app(Settings(database_url=shops, sentry_dsn=None))
+    app.dependency_overrides[current_user_id] = lambda: OWNER_A
+
+    @app.post("/api/barbershops/{barbershop_id}/probe")
+    async def write_twice(
+        member: Annotated[CurrentMember, Depends(current_member)],
+        session: Annotated[AsyncSession, Depends(tenant_session)],
+    ) -> dict[str, str]:
+        await session.execute(text("INSERT INTO probe_commit VALUES (1), (1)"))
+        return {"status": "ok"}
+
+    try:
+        with TestClient(app, raise_server_exceptions=False) as client:
+            response = client.post(f"/api/barbershops/{SHOP_A}/probe")
+    finally:
+        query(shops, "DROP TABLE probe_commit")
+
+    # O cliente não pode ouvir "deu certo" de algo que não foi salvo.
+    assert response.status_code == 500
