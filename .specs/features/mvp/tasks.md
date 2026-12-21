@@ -144,8 +144,8 @@ T5 -> T67 -> T68
 **Quem escreve**: Claude (explicando)
 **Você aprende**: Row Level Security, por que é a segunda barreira contra vazamento entre barbearias.
 **Done when**:
-- [ ] Com `app.barbershop_id = A`, `SELECT` em `members` como `app_user` não retorna linhas de B
-- [ ] Teste-guardião falha ao criar tabela de teste sem policy
+- [x] Com `app.barbershop_id = A`, `SELECT` em `members` como `app_user` não retorna linhas de B
+- [x] Teste-guardião falha ao criar tabela de teste sem policy
 **Tests**: integration
 **Gate**: full
 
@@ -1114,7 +1114,7 @@ Proof: run int | test_sessoes.py::test_login_cria_sessao_e_cookie_seguro PASSED
 Proof: run int | test_sessoes.py::test_sessao_revogada_401 PASSED
 
 **C44** - RLS impede ler dados de outra barbearia mesmo sem filtro na query (AUTH-08, AC 8)
-Proof: run int | test_rls.py::test_rls_isola_tenants PASSED
+Proof: run int | test_rls.py::test_rls_isolates_tenants PASSED
 
 **C45** - Recurso de outra barbearia responde 404 (AUTH-09, AC 9)
 Proof: run int | test_tenancy.py::test_recurso_de_outra_barbearia_404 PASSED
