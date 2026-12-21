@@ -67,7 +67,7 @@ Fases em ordem; dentro de uma fase, na ordem dos diagramas. Dependências entre 
 | 5 | Agenda | T31–T36 |
 | 6 | Notificações | T37–T41 |
 | 7 | LGPD e resumo | T42–T46 |
-| 8 | Site público | T47–T54 |
+| 8 | Site público | T66, T47–T54 |
 | 9 | Painel | T55–T61 |
 | 10 | Deploy e lançamento | T10–T11, T62–T65 |
 
@@ -644,17 +644,30 @@ T46
 ### Phase 8: Site público
 
 ```
-T47 -> T49
+T66 -> T47 -> T49
 T48 -> T49
 T49 -> T50 -> T51
 T49 -> T52 -> T53
 T49 -> T54
 ```
 
+#### T66: Revisão das telas do FigCraft para o MVP
+**What**: Ajustar `design/barber-app.figcraft` ao escopo do MVP: tirar ou marcar como fase 2 as telas "05 · Pagamento (hold 10 min)", "12 · Painel · Plano (carência + downgrade)" e reduzir "11 · Relatórios e comissão" ao resumo mensal; desenhar as telas do MVP que faltam (cancelamento pelo link do e-mail, aceite de convite, desativar lembretes) e a versão mobile de "03 · Horário disputado (409)". Desktop e Mobile, claro e escuro.
+**Where**: `design/barber-app.figcraft`
+**Depends on**: None
+**Requirement**: AD-008
+**Quem escreve**: Claude (explicando); o usuário aprova as telas
+**Você aprende**: como o design segue o escopo, por que uma tela fora do MVP no design vira código desnecessário.
+**Done when**:
+- [ ] Nenhuma tela do arquivo mostra pagamento online, plano ou comissão sem a marca "fase 2"
+- [ ] As telas novas existem nas 4 páginas (Desktop/Mobile × Light/Dark) e o usuário aprovou
+**Tests**: none
+**Gate**: build
+
 #### T47: Design system
 **What**: Tokens do FigCraft (cores light/dark, tipografia, espaçamento, raios) no `@theme` do Tailwind + componentes base do shadcn/ui.
 **Where**: `frontend/src/styles/tokens.css`
-**Depends on**: T3
+**Depends on**: T3, T66
 **Requirement**: AD-006
 **Quem escreve**: Claude (explicando)
 **Você aprende**: Tailwind, como o shadcn coloca componentes no seu código, dark mode.
@@ -1150,7 +1163,7 @@ Proof: run int | test_errors.py::test_excecao_nao_tratada_500_e_sentry PASSED
 
 ## Handoff
 
-**Settled mid-build:** 2026-11-29 - Fase 0 sem make: T1 e T2 usam o gate `cd learning && uv run pytest -v` e `**Build**` fica `uv --version` até a T3 (user: "Não usaremos somente UV por enquanto? já que iremos começar com python"). Execução inline, sem sub-agentes (user: "Aqui na conversa"). 2026-11-29 - AD-013: Claude escreve todo o código e explica; Fase 0 removida; a execução começa na T3 (user: "Na maioria das vezes eu não irei fazer o código na mão. Você irá fazer o código e irá me explicar cada parte e eu irei revisar. Quando eu quiser escrever o código na mão, eu vou sinalizar. E eu quero pular essa parte de learning."). 2026-12-17 - AD-014: T10 e T11 (VPS, domínio, deploy) movidas para a Fase 10, depois de todo o código (user: "Eu quero deixar essa parte do VPS somente lá para quando eu for fazer o deploy da aplicação. Não tem como eu implementar todo o projeto para depois ir para essa parte da VPS?").
+**Settled mid-build:** 2026-11-29 - Fase 0 sem make: T1 e T2 usam o gate `cd learning && uv run pytest -v` e `**Build**` fica `uv --version` até a T3 (user: "Não usaremos somente UV por enquanto? já que iremos começar com python"). Execução inline, sem sub-agentes (user: "Aqui na conversa"). 2026-11-29 - AD-013: Claude escreve todo o código e explica; Fase 0 removida; a execução começa na T3 (user: "Na maioria das vezes eu não irei fazer o código na mão. Você irá fazer o código e irá me explicar cada parte e eu irei revisar. Quando eu quiser escrever o código na mão, eu vou sinalizar. E eu quero pular essa parte de learning."). 2026-12-17 - AD-014: T10 e T11 (VPS, domínio, deploy) movidas para a Fase 10, depois de todo o código (user: "Eu quero deixar essa parte do VPS somente lá para quando eu for fazer o deploy da aplicação. Não tem como eu implementar todo o projeto para depois ir para essa parte da VPS?"). 2026-12-21 - T66 (revisão das telas do FigCraft para o MVP) adicionada antes da T47 (user: "sim, adiciona a task de revisão das telas").
 **Dispatched:** none
 **Walked:** none
 
@@ -1168,7 +1181,7 @@ Verificado por `validate_tasks.py` (paridade intra-fase; dependências entre fas
 
 | Task | Layer | Matrix | Task | Status |
 | --- | --- | --- | --- | --- |
-| T3, T4, T9, T10, T11, T48, T65 | config/infra/docs/cliente gerado | none | none | ✅ |
+| T3, T4, T9, T10, T11, T48, T65, T66 | config/infra/docs/cliente gerado | none | none | ✅ |
 | T6, T7, T18, T25, T31 | migrations/RLS | integration | integration | ✅ |
 | T5, T8, T19–T24, T26–T30, T32–T38, T40–T46 | rotas/serviços/worker | integration | integration | ✅ |
 | T12–T17 | domínio/schemas | unit | unit | ✅ |
