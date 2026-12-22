@@ -208,14 +208,14 @@ T17
 ```
 
 #### T12: Máquina de estados do agendamento
-**What**: `transicionar(status, evento)` com tabela fechada; lança `TransicaoInvalida`.
-**Where**: `backend/app/domain/estado.py`
+**What**: `transition(status, event)` com tabela fechada; lança `InvalidTransition`.
+**Where**: `backend/app/domain/status.py`
 **Depends on**: T3
 **Requirement**: AGD-09
 **Quem escreve**: Claude (explicando)
 **Você aprende**: enums, exceções próprias, testes parametrizados do pytest.
 **Done when**:
-- [ ] Cada transição permitida testada; todas as outras combinações lançam
+- [x] Cada transição permitida testada; todas as outras combinações lançam
 **Tests**: unit
 **Gate**: quick
 
@@ -1058,7 +1058,7 @@ Proof: run int | test_agendamento_criar.py::test_cria_confirmado_pagar_no_local 
 Proof: `cd frontend && pnpm playwright test e2e/agendar.spec.ts -g "exige login preservando selecao"`
 
 **C25** - Só as transições de `CONFIRMADO` para os 4 estados finais são permitidas (AGD-09, AC 9)
-Proof: run unit | test_estado.py::test_transicoes_permitidas PASSED
+Proof: run unit | test_status.py::test_allowed_transitions[CONFIRMED-COMPLETE] PASSED
 
 **C26** - Transição fora da lista responde 409 e não altera o agendamento (AGD-10, AC 10)
 Proof: run int | test_transicoes.py::test_transicao_invalida_409_sem_alterar PASSED

@@ -195,7 +195,7 @@ Repositório vazio (greenfield). Reuso vem de bibliotecas:
   - `POST /api/agendamentos/{id}/{cancelar|remarcar|concluir|no-show}`
   - `GET /api/agendamentos/cancelar?token=` e `POST` correspondente (link assinado HMAC, expira no início)
   - `GET /api/barbearias/{id}/agenda?de=&ate=&membro=` (painel) · `GET /api/me/agendamentos` (cliente)
-- **Reuses**: `domain/slots.py`, `domain/estado.py`, `domain/atribuicao.py`, `domain/politica.py`.
+- **Reuses**: `domain/slots.py`, `domain/status.py`, `domain/atribuicao.py`, `domain/politica.py`.
 
 ### Notificações (`backend/app/modules/notificacoes`)
 - **Purpose**: Outbox → arq → e-mail.
@@ -288,8 +288,8 @@ Cache: chave `slots:v{versao(membro,data)}:{membro}:{data}:{duracao}`, TTL 60 s;
 2. `INSERT … ON CONFLICT (barbearia_id, idempotency_key) DO NOTHING RETURNING`; se não retornou linha, devolve o agendamento existente com aquela chave (AGD-11).
 3. Violação `23P01` (exclusion) → 409 + `sugestoes` (3 próximos slots do mesmo serviço e barbeiro, ou de qualquer barbeiro).
 
-### Máquina de estados (`domain/estado.py`)
-Tabela fechada de transições (AGD-09). Toda transição passa por `transicionar(atual, evento)`, que lança `TransicaoInvalida` → 409.
+### Máquina de estados (`domain/status.py`)
+Tabela fechada de transições (AGD-09). Toda transição passa por `transition(status, event)`, que lança `InvalidTransition` → 409.
 
 ---
 
