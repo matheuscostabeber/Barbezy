@@ -220,14 +220,14 @@ T17
 **Gate**: quick
 
 #### T13: Cálculo de slots
-**What**: Função pura de slots (faixas, bloqueios, ocupados, duração, fuso, antecedências, grade de 15 min).
+**What**: `available_slots` pura (faixas, bloqueios, ocupados, duração, fuso, antecedências, grade de 15 min).
 **Where**: `backend/app/domain/slots.py`
 **Depends on**: T3
 **Requirement**: AGD-01, AGD-02
 **Quem escreve**: Claude (explicando)
 **Você aprende**: `datetime` com fuso (`zoneinfo`), intervalos, por que guardar em UTC.
 **Done when**:
-- [ ] Casos: intervalo de almoço, bloqueio parcial, serviço maior que o restante da jornada, troca de dia no fuso, antecedência mín/máx
+- [x] Casos: intervalo de almoço, bloqueio parcial, serviço maior que o restante da jornada, troca de dia no fuso, antecedência mín/máx
 **Tests**: unit
 **Gate**: quick
 
@@ -1034,10 +1034,10 @@ Proof: run int | test_servicos.py::test_servico_desativado_some_da_pagina_public
 Proof: run int | test_servicos.py::test_excluir_servico_com_agendamentos_recusado PASSED
 
 **C17** - Slots = jornada − bloqueios − ocupados, grade de 15 min, no fuso da barbearia (AGD-01, AC 1)
-Proof: run unit | test_slots.py::test_slots_jornada_bloqueios_ocupados_grade_15 PASSED
+Proof: run unit | test_slots.py::test_slots_are_shift_minus_blocks_and_busy_on_15_min_grid PASSED
 
 **C18** - Slots respeitam antecedência mínima de 2 h e máxima de 30 dias (AGD-02, AC 2)
-Proof: run unit | test_slots.py::test_slots_respeitam_antecedencia_min_e_max PASSED
+Proof: run unit | test_slots.py::test_slots_respect_min_and_max_notice PASSED
 
 **C19** - "Qualquer um" atribui o barbeiro com menos ocupantes no dia, desempate por id (AGD-03, AC 3)
 Proof: run unit | test_atribuicao.py::test_qualquer_um_menos_ocupado_desempate_por_id PASSED
@@ -1217,7 +1217,7 @@ Proof: walk - parar o container da API na VPS e receber o e-mail do UptimeRobot;
 
 ## Handoff
 
-**Settled mid-build:** 2026-11-29 - Fase 0 sem make: T1 e T2 usam o gate `cd learning && uv run pytest -v` e `**Build**` fica `uv --version` até a T3 (user: "Não usaremos somente UV por enquanto? já que iremos começar com python"). Execução inline, sem sub-agentes (user: "Aqui na conversa"). 2026-11-29 - AD-013: Claude escreve todo o código e explica; Fase 0 removida; a execução começa na T3 (user: "Na maioria das vezes eu não irei fazer o código na mão. Você irá fazer o código e irá me explicar cada parte e eu irei revisar. Quando eu quiser escrever o código na mão, eu vou sinalizar. E eu quero pular essa parte de learning."). 2026-12-17 - AD-014: T10 e T11 (VPS, domínio, deploy) movidas para a Fase 10, depois de todo o código (user: "Eu quero deixar essa parte do VPS somente lá para quando eu for fazer o deploy da aplicação. Não tem como eu implementar todo o projeto para depois ir para essa parte da VPS?"). 2026-12-21 - T66 (revisão das telas do FigCraft para o MVP) adicionada antes da T47 (user: "sim, adiciona a task de revisão das telas"). 2026-12-21 - fluxo git: branch por task a partir da `develop`, commits em português, push e PR para a `develop` ao fim de cada task (user: "Cada task nova começa numa branch nova, criada a partir da develop atualizada. Ao concluir a task, fazer commits atômicos (Conventional Commits, em português e no infinitivo), dar push e abrir PR para a develop, nunca para a main."). 2026-12-21 - T4: Postgres do Docker exposto na porta 5433 do host, porque a 5432 já é usada por um Postgres instalado no Windows. 2026-12-21 - observabilidade básica: NFR-06 a NFR-09 e tasks T67–T69 (user: "registra isso como uma task nova na spec"); tracing com 10% de amostragem, logo após a T5; logs nunca com dados pessoais; monitor no UptimeRobot (respostas do usuário: "10%", "Logo após a T5", "Nunca", "UptimeRobot"). Mudança na spec e nas tasks aprovada em 2026-12-21 (user: "eu aprovo, pode commitar e abrir o PR"). 2026-12-21 - T68: o IP do cliente no log de acesso do uvicorn também sai como `[removido]`, pela regra da NFR-08 de que os logs identificam pessoas só por ID. 2026-12-21 - T8: `current_user_id` responde 401 até a T20 trocar pela sessão do cookie; cada transação da API roda como `app_user` (`SET LOCAL ROLE`), para a RLS valer também com o usuário administrador do banco local. 2026-12-21 - formato único de erro `{"code", "message"}` para 401/404/422/500, com códigos em inglês (`ERRO_INTERNO` vira `INTERNAL_ERROR`) (user: "Referente à questão do formato do erro 404 e 401, pode padronizar como você me recomendou"; códigos: "Inglês (Recomendado)").
+**Settled mid-build:** 2026-11-29 - Fase 0 sem make: T1 e T2 usam o gate `cd learning && uv run pytest -v` e `**Build**` fica `uv --version` até a T3 (user: "Não usaremos somente UV por enquanto? já que iremos começar com python"). Execução inline, sem sub-agentes (user: "Aqui na conversa"). 2026-11-29 - AD-013: Claude escreve todo o código e explica; Fase 0 removida; a execução começa na T3 (user: "Na maioria das vezes eu não irei fazer o código na mão. Você irá fazer o código e irá me explicar cada parte e eu irei revisar. Quando eu quiser escrever o código na mão, eu vou sinalizar. E eu quero pular essa parte de learning."). 2026-12-17 - AD-014: T10 e T11 (VPS, domínio, deploy) movidas para a Fase 10, depois de todo o código (user: "Eu quero deixar essa parte do VPS somente lá para quando eu for fazer o deploy da aplicação. Não tem como eu implementar todo o projeto para depois ir para essa parte da VPS?"). 2026-12-21 - T66 (revisão das telas do FigCraft para o MVP) adicionada antes da T47 (user: "sim, adiciona a task de revisão das telas"). 2026-12-21 - fluxo git: branch por task a partir da `develop`, commits em português, push e PR para a `develop` ao fim de cada task (user: "Cada task nova começa numa branch nova, criada a partir da develop atualizada. Ao concluir a task, fazer commits atômicos (Conventional Commits, em português e no infinitivo), dar push e abrir PR para a develop, nunca para a main."). 2026-12-21 - T4: Postgres do Docker exposto na porta 5433 do host, porque a 5432 já é usada por um Postgres instalado no Windows. 2026-12-21 - observabilidade básica: NFR-06 a NFR-09 e tasks T67–T69 (user: "registra isso como uma task nova na spec"); tracing com 10% de amostragem, logo após a T5; logs nunca com dados pessoais; monitor no UptimeRobot (respostas do usuário: "10%", "Logo após a T5", "Nunca", "UptimeRobot"). Mudança na spec e nas tasks aprovada em 2026-12-21 (user: "eu aprovo, pode commitar e abrir o PR"). 2026-12-21 - T68: o IP do cliente no log de acesso do uvicorn também sai como `[removido]`, pela regra da NFR-08 de que os logs identificam pessoas só por ID. 2026-12-21 - T8: `current_user_id` responde 401 até a T20 trocar pela sessão do cookie; cada transação da API roda como `app_user` (`SET LOCAL ROLE`), para a RLS valer também com o usuário administrador do banco local. 2026-12-21 - formato único de erro `{"code", "message"}` para 401/404/422/500, com códigos em inglês (`ERRO_INTERNO` vira `INTERNAL_ERROR`) (user: "Referente à questão do formato do erro 404 e 401, pode padronizar como você me recomendou"; códigos: "Inglês (Recomendado)"). 2026-12-22 - T13: a grade de 15 min segue o relógio da barbearia (:00, :15, :30, :45); um intervalo livre que começa fora da grade oferece o próximo quarto de hora. O "hoje" da antecedência máxima é o dia local da barbearia. Dependência `tzdata` adicionada, porque o Windows e imagens Docker enxutas não trazem o banco de fusos que o `zoneinfo` usa.
 **Dispatched:** none
 **Walked:** none
 
