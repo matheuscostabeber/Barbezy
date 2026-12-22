@@ -169,7 +169,7 @@ T5 -> T67 -> T68
 **Quem escreve**: Claude (explicando)
 **Você aprende**: o que é CI, como ler um job vermelho.
 **Done when**:
-- [ ] PR de teste roda verde
+- [x] PR de teste roda verde
 **Tests**: none
 **Gate**: build
 
@@ -705,7 +705,7 @@ T49 -> T54
 **Gate**: quick
 
 #### T48: Cliente da API gerado
-**What**: `openapi-ts.config.ts` gerando tipos e hooks TanStack Query a partir de `/api/openapi.json`; `make gen-api`.
+**What**: `openapi-ts.config.ts` gerando tipos e hooks TanStack Query a partir de `/api/openapi.json`; `make gen-api`; passo no CI (`.github/workflows/ci.yml`) que falha se o cliente commitado divergir do gerado (movido da T9 em 2026-12-21, porque o alvo só existe a partir daqui); schema do 422 no OpenAPI igual ao formato `VALIDATION_ERROR`.
 **Where**: `frontend/openapi-ts.config.ts`
 **Depends on**: T5
 **Requirement**: AD-006
@@ -713,6 +713,7 @@ T49 -> T54
 **Você aprende**: como o OpenAPI liga Python e TypeScript, o que é TanStack Query.
 **Done when**:
 - [ ] `make gen-api` gera o cliente e `make typecheck` passa
+- [ ] CI falha quando o cliente gerado diverge do commitado
 **Tests**: none
 **Gate**: build
 

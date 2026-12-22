@@ -125,10 +125,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/mvp`
-- **Phase / Task**: Fase 1. T3–T7, T67 e T68 feitas e na `develop`. T8 feita, no PR da branch `feat/t8-tenancy`, aguardando merge.
-- **Completed**: T3, T4, T5, T6, T7, T8, T67, T68 (T8 ainda sem merge)
+- **Phase / Task**: Fase 1 concluída quando o PR #14 (T9, CI) for mesclado. T3–T8, T67 e T68 já na `develop`; formato único de erro no PR #13.
+- **Completed**: T3, T4, T5, T6, T7, T8, T9, T67, T68 (T9 ainda sem merge)
 - **In-progress** (file:line): none
-- **Next step**: depois do merge da T8: T9 (CI), última da Fase 1. Rotas de barbearia usam `Depends(current_member)` / `Depends(tenant_session)` de `app/core/tenancy.py`; `current_user_id` responde 401 até a T20.
+- **Next step**: Fase 2 (regras puras), começando pela T12. Todo PR roda o CI (`.github/workflows/ci.yml`); o passo do `gen-api` entra na T48.
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: uma por task a partir da `develop`; PR para a `develop` (regras no `CLAUDE.md`)
