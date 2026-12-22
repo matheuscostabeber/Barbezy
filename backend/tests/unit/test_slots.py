@@ -154,3 +154,19 @@ def test_past_day_has_no_slots() -> None:
     assert (
         slots([TimeRange(time(9), time(18))], 30, now=local(9, day=DAY + timedelta(days=1))) == []
     )
+
+
+def test_shift_on_a_daylight_saving_day_counts_real_minutes() -> None:
+    # Em Nova York, 07/11/2027 tem 01:00-02:00 duas vezes: 00:00-03:00 dura 4 h.
+    new_york = ZoneInfo("America/New_York")
+    result = slots(
+        [TimeRange(time(0), time(3))],
+        30,
+        day=date(2027, 11, 7),
+        tz=new_york,
+        now=datetime(2027, 11, 1, tzinfo=UTC),
+    )
+
+    assert result[0] == datetime(2027, 11, 7, 4, 0, tzinfo=UTC)
+    assert result[-1] == datetime(2027, 11, 7, 7, 30, tzinfo=UTC)
+    assert len(result) == 15

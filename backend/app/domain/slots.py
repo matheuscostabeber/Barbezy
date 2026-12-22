@@ -42,29 +42,34 @@ def available_slots(
     min_notice: timedelta,
     max_advance_days: int,
 ) -> list[datetime]:
-    """Inícios livres em `day` (data local da barbearia), em UTC e em ordem."""
+    """Inícios livres em `day` (data local da barbearia), em UTC e em ordem.
+
+    As contas são feitas em UTC. Entre horários do mesmo fuso, o Python soma e
+    compara pelo relógio de parede, o que erra em dia de horário de verão.
+    """
     free = [
-        Period(
-            datetime.combine(day, shift.start, tzinfo=tz),
-            datetime.combine(day, shift.end, tzinfo=tz),
-        )
+        Period(_to_utc(day, shift.start, tz), _to_utc(day, shift.end, tz))
         for shift in working_hours
     ]
     for taken in [*blocks, *busy]:
-        free = _subtract(free, taken)
+        free = _subtract(free, Period(taken.start.astimezone(UTC), taken.end.astimezone(UTC)))
 
-    earliest = now + min_notice
+    earliest = (now + min_notice).astimezone(UTC)
     last_day = now.astimezone(tz).date() + timedelta(days=max_advance_days)
     # O último dia aberto vale inteiro: o limite é a meia-noite seguinte.
-    latest_exclusive = datetime.combine(last_day + timedelta(days=1), time(0), tzinfo=tz)
+    latest_exclusive = _to_utc(last_day + timedelta(days=1), time(0), tz)
 
     starts: list[datetime] = []
     for interval in sorted(free, key=lambda period: period.start):
         start = _ceil_to_grid(max(interval.start, earliest))
         while start + duration <= interval.end and start < latest_exclusive:
-            starts.append(start.astimezone(UTC))
+            starts.append(start)
             start += GRID
     return starts
+
+
+def _to_utc(day: date, clock: time, tz: ZoneInfo) -> datetime:
+    return datetime.combine(day, clock, tzinfo=tz).astimezone(UTC)
 
 
 def _subtract(free: list[Period], taken: Period) -> list[Period]:
