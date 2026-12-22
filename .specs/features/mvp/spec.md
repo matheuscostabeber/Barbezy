@@ -395,7 +395,7 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 | TEN-08 | P1: Cadastro | Tasks | Pending |
 | TEN-09 | P1: Cadastro | Tasks | Pending |
 | SRV-01 | P1: Serviços | Tasks | Pending |
-| SRV-02 | P1: Serviços | Tasks | Pending |
+| SRV-02 | P1: Serviços | Tasks | Implementing |
 | SRV-03 | P1: Serviços | Tasks | Pending |
 | SRV-04 | P1: Serviços | Tasks | Pending |
 | SRV-05 | P1: Serviços | Tasks | Pending |
@@ -403,8 +403,8 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 | SRV-07 | P1: Serviços | Tasks | Pending |
 | AGD-01 | P1: Agendamento | Tasks | Implementing |
 | AGD-02 | P1: Agendamento | Tasks | Implementing |
-| AGD-03 | P1: Agendamento | Tasks | Pending |
-| AGD-04 | P1: Agendamento | Tasks | Pending |
+| AGD-03 | P1: Agendamento | Tasks | Implementing |
+| AGD-04 | P1: Agendamento | Tasks | Implementing |
 | AGD-05 | P1: Agendamento | Tasks | Pending |
 | AGD-06 | P1: Agendamento | Tasks | Pending |
 | AGD-07 | P1: Agendamento | Tasks | Pending |

@@ -195,7 +195,7 @@ Repositório vazio (greenfield). Reuso vem de bibliotecas:
   - `POST /api/agendamentos/{id}/{cancelar|remarcar|concluir|no-show}`
   - `GET /api/agendamentos/cancelar?token=` e `POST` correspondente (link assinado HMAC, expira no início)
   - `GET /api/barbearias/{id}/agenda?de=&ate=&membro=` (painel) · `GET /api/me/agendamentos` (cliente)
-- **Reuses**: `domain/slots.py`, `domain/status.py`, `domain/atribuicao.py`, `domain/politica.py`.
+- **Reuses**: `domain/slots.py`, `domain/status.py`, `domain/assignment.py`, `domain/politica.py`.
 
 ### Notificações (`backend/app/modules/notificacoes`)
 - **Purpose**: Outbox → arq → e-mail.
