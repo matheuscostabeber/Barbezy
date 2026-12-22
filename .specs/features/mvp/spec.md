@@ -409,7 +409,7 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 | AGD-06 | P1: Agendamento | Tasks | Pending |
 | AGD-07 | P1: Agendamento | Tasks | Pending |
 | AGD-08 | P1: Agendamento | Tasks | Pending |
-| AGD-09 | P1: Agendamento | Tasks | Pending |
+| AGD-09 | P1: Agendamento | Tasks | Implementing |
 | AGD-10 | P1: Agendamento | Tasks | Pending |
 | AGD-11 | P1: Agendamento | Tasks | Pending |
 | CAN-01 | P1: Cancelamento | Tasks | Pending |
