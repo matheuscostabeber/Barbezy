@@ -232,14 +232,14 @@ T17
 **Gate**: quick
 
 #### T14: Atribuição "qualquer um", overrides e faixa de preço
-**What**: Escolhe o barbeiro elegível com menos ocupantes no dia (desempate por id); aplica override de preço/duração; calcula a faixa mín–máx.
-**Where**: `backend/app/domain/atribuicao.py`
+**What**: `pick_any_member` escolhe o barbeiro elegível com menos ocupantes no dia (desempate por id); `terms_for` aplica override de preço/duração; `price_range` calcula a faixa mín–máx.
+**Where**: `backend/app/domain/assignment.py`
 **Depends on**: T13
 **Requirement**: AGD-03, AGD-04, SRV-02
 **Quem escreve**: Claude (explicando)
 **Você aprende**: funções puras, `dataclass`, ordenação com chave composta.
 **Done when**:
-- [ ] Empate resolvido por id; faixa considera só elegíveis e overrides
+- [x] Empate resolvido por id; faixa considera só elegíveis e overrides
 **Tests**: unit
 **Gate**: quick
 
@@ -1016,7 +1016,7 @@ Proof: run int | test_public_page.py::test_html_tem_og_title_e_og_image PASSED
 Proof: run unit | test_catalogo_schemas.py::test_servico_valida_duracao_preco_categoria PASSED
 
 **C11** - Override de preço e duração do barbeiro é usado nos agendamentos com ele (SRV-02, AC 2)
-Proof: run unit | test_atribuicao.py::test_override_de_preco_e_duracao_por_barbeiro PASSED
+Proof: run unit | test_assignment.py::test_override_of_price_and_duration_per_member PASSED
 
 **C12** - Barbeiro desabilitado para um serviço não aparece nos slots desse serviço (SRV-03, AC 3)
 Proof: run int | test_slots_api.py::test_barbeiro_desabilitado_fora_dos_slots PASSED
@@ -1040,10 +1040,10 @@ Proof: run unit | test_slots.py::test_slots_are_shift_minus_blocks_and_busy_on_1
 Proof: run unit | test_slots.py::test_slots_respect_min_and_max_notice PASSED
 
 **C19** - "Qualquer um" atribui o barbeiro com menos ocupantes no dia, desempate por id (AGD-03, AC 3)
-Proof: run unit | test_atribuicao.py::test_qualquer_um_menos_ocupado_desempate_por_id PASSED
+Proof: run unit | test_assignment.py::test_any_member_picks_least_busy_tie_broken_by_id PASSED
 
 **C20** - "Qualquer um" mostra faixa mín–máx entre elegíveis (AGD-04, AC 4)
-Proof: run unit | test_atribuicao.py::test_faixa_de_preco_entre_elegiveis PASSED
+Proof: run unit | test_assignment.py::test_price_range_between_eligible_members PASSED
 
 **C21** - O banco impede dois agendamentos ocupantes sobrepostos do mesmo barbeiro (AGD-05, AC 5)
 Proof: run int | test_agendamento_schema.py::test_exclusion_impede_sobreposicao PASSED
