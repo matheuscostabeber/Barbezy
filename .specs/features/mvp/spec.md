@@ -442,8 +442,8 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 | NOT-06 | P1: Notificações | Tasks | Pending |
 | NOT-07 | P1: Notificações | Tasks | Pending |
 | REL-01 | P1: Resumo mensal | Tasks | Pending |
-| REL-02 | P1: Resumo mensal | Tasks | Pending |
-| REL-03 | P1: Resumo mensal | Tasks | Pending |
+| REL-02 | P1: Resumo mensal | Tasks | Implementing |
+| REL-03 | P1: Resumo mensal | Tasks | Implementing |
 | REL-04 | P1: Resumo mensal | Tasks | Pending |
 | REL-05 | P1: Resumo mensal | Tasks | Pending |
 | LGPD-01 | P1: Privacidade | Tasks | Pending |

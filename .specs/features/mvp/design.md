@@ -94,7 +94,7 @@ barbezy/
 │   │   ├── main.py             cria o FastAPI, registra routers, Sentry, handlers de erro
 │   │   ├── worker.py           WorkerSettings do arq (funções, crons, max_tries)
 │   │   ├── core/               config, db (engine/sessão), tenancy, rate_limit, permissoes, erros
-│   │   ├── domain/             regras puras sem I/O: slots, estado, atribuicao, politica, metricas
+│   │   ├── domain/             regras puras sem I/O: slots, status, assignment, policy, metrics
 │   │   └── modules/            auth, catalogo, agenda, notificacoes, relatorios, privacidade, public_page
 │   │                           cada um com models.py, schemas.py, service.py, router.py
 │   └── tests/
@@ -207,7 +207,7 @@ Repositório vazio (greenfield). Reuso vem de bibliotecas:
 
 ### Resumo mensal (`backend/app/modules/relatorios`)
 - **Interfaces**: `GET /api/barbearias/{id}/resumo?mes=YYYY-MM` → contagem por status, faturamento, taxa de no-show. Barbeiro recebe só os próprios números.
-- **Reuses**: `domain/metricas.py`.
+- **Reuses**: `domain/metrics.py` (o banco agrega quantidade e soma de preços por status; o domínio calcula faturamento e taxa).
 
 ### Privacidade (`backend/app/modules/privacidade`)
 - **Interfaces**: `POST /api/me/exclusao` (exige OTP), `POST /api/me/exportacao`; crons `lgpd_anonimizar` e `lgpd_retencao`; `registrar_auditoria(acao, alvo, autor, antes, depois)`.
