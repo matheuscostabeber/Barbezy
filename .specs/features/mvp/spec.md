@@ -122,8 +122,8 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 
 1. The system SHALL calcular slots a partir da jornada e dos bloqueios do barbeiro menos agendamentos ocupantes, em grade de 15 minutos, no fuso da barbearia.
 2. The system SHALL oferecer apenas slots com início ≥ agora + antecedência mínima (padrão 2 h) e ≤ hoje + antecedência máxima (padrão 30 dias).
-3. WHEN o cliente escolhe "qualquer um disponível" THEN o sistema SHALL atribuir o barbeiro elegível com menos agendamentos ocupantes naquele dia, desempatando pelo id do barbeiro.
-4. WHEN o cliente escolhe "qualquer um disponível" THEN o sistema SHALL exibir a faixa de preço (mín–máx entre barbeiros elegíveis) até a atribuição e o preço final antes da confirmação.
+3. WHEN o cliente agenda THEN o sistema SHALL exigir que ele escolha um barbeiro habilitado para o serviço, sem opção "qualquer um".
+4. WHEN a página pública lista um serviço THEN o sistema SHALL exibir o preço exato se todos os barbeiros habilitados cobram o mesmo, ou "a partir de" o menor preço entre eles se os preços diferem, e o preço do barbeiro escolhido antes da confirmação.
 5. The system SHALL garantir no banco que dois agendamentos ocupantes do mesmo barbeiro nunca se sobreponham no tempo.
 6. IF a criação falha por conflito de horário THEN o sistema SHALL responder 409 com a mensagem "Esse horário acabou de ser reservado" e até 3 slots livres mais próximos.
 7. WHEN o cliente confirma o agendamento THEN o sistema SHALL criá-lo em `CONFIRMADO` com forma "Pagar no local".
@@ -403,7 +403,7 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 | SRV-07 | P1: Serviços | Tasks | Pending |
 | AGD-01 | P1: Agendamento | Tasks | Implementing |
 | AGD-02 | P1: Agendamento | Tasks | Implementing |
-| AGD-03 | P1: Agendamento | Tasks | Implementing |
+| AGD-03 | P1: Agendamento | Tasks | Pending |
 | AGD-04 | P1: Agendamento | Tasks | Implementing |
 | AGD-05 | P1: Agendamento | Tasks | Pending |
 | AGD-06 | P1: Agendamento | Tasks | Pending |

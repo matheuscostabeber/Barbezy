@@ -39,10 +39,10 @@ SaaS multi-tenant de agendamento para barbearias. Cada barbearia (tenant) tem p�
 - Fase 2, junto com D3: Smart Retries + 7 dias de carência, downgrade automático, dono escolhe barbeiros ativos (48 h), re-upgrade com um clique.
 
 ### D5 · Agendamento
-- Fluxo: serviço → barbeiro (ou "qualquer um") → data/horário → identificação → confirmação.
+- Fluxo: serviço → barbeiro → data/horário → identificação → confirmação.
 - Slots calculados de jornada semanal + bloqueios − agendamentos, grade de **15 min**.
 - Antecedência mínima **2 h**, máxima **30 dias** (configuráveis por barbearia).
-- "Qualquer um" → barbeiro elegível com menos agendamentos no dia.
+- Sem opção "qualquer um": o cliente sempre escolhe o barbeiro (removida em 2026-12-22).
 - Unicidade garantida no banco (exclusion constraint). Perdedor vê "Esse horário acabou de ser reservado" + sugestões.
 - 1 serviço por agendamento; combos são serviços próprios.
 
@@ -86,7 +86,7 @@ SaaS multi-tenant de agendamento para barbearias. Cada barbearia (tenant) tem p�
 ### D11 · Serviços e preços
 - Serviço: nome, descrição, duração, preço base, foto opcional, categoria (Cabelo, Barba, Combo, Outros).
 - Override de preço e duração por barbeiro; dono define quais barbeiros fazem cada serviço.
-- "Qualquer um" mostra faixa de preço até atribuição; preço final antes de confirmar.
+- Lista de serviços mostra "a partir de" o menor preço quando os barbeiros cobram diferente; preço do barbeiro escolhido antes de confirmar.
 - Preço congelado no agendamento.
 - Serviço desativado some da página; agendamentos futuros mantidos; sem hard delete com histórico.
 

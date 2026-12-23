@@ -185,13 +185,13 @@ Repositório vazio (greenfield). Reuso vem de bibliotecas:
 
 ### Página pública (`backend/app/modules/public_page`)
 - **Purpose**: Dados públicos da barbearia e HTML com prévia.
-- **Interfaces**: `GET /api/public/{slug}` (dados da página); `GET /{path}` devolve `frontend/dist/index.html`, com meta tags OG quando `path` é um slug ativo, 301 quando é um slug antigo válido e 404 com "Barbearia não encontrada" quando é um slug inexistente que não é rota do SPA.
+- **Interfaces**: `GET /api/public/{slug}` (dados da página; cada serviço traz o menor preço entre os barbeiros habilitados e se o preço varia, via `domain/assignment.py`); `GET /{path}` devolve `frontend/dist/index.html`, com meta tags OG quando `path` é um slug ativo, 301 quando é um slug antigo válido e 404 com "Barbearia não encontrada" quando é um slug inexistente que não é rota do SPA.
 
 ### Agenda (`backend/app/modules/agenda`)
 - **Purpose**: Slots, criação de agendamento, transições, link assinado, listagens.
 - **Interfaces**:
-  - `GET /api/public/{slug}/slots?servico=&barbeiro=|qualquer&data=` → `list[Slot]` (cache Redis)
-  - `POST /api/barbearias/{id}/agendamentos {servicoId, membroId | "qualquer", inicio}` (header `Idempotency-Key`) → 201 | 409 `{sugestoes}`
+  - `GET /api/public/{slug}/slots?servico=&barbeiro=&data=` → `list[Slot]` (cache Redis)
+  - `POST /api/barbearias/{id}/agendamentos {servicoId, membroId, inicio}` (header `Idempotency-Key`) → 201 | 409 `{sugestoes}`
   - `POST /api/agendamentos/{id}/{cancelar|remarcar|concluir|no-show}`
   - `GET /api/agendamentos/cancelar?token=` e `POST` correspondente (link assinado HMAC, expira no início)
   - `GET /api/barbearias/{id}/agenda?de=&ate=&membro=` (painel) · `GET /api/me/agendamentos` (cliente)
@@ -286,7 +286,7 @@ Cache: chave `slots:v{versao(membro,data)}:{membro}:{data}:{duracao}`, TTL 60 s;
 ### Criação (concorrência)
 1. `tenant_session` abre a transação com o tenant.
 2. `INSERT … ON CONFLICT (barbearia_id, idempotency_key) DO NOTHING RETURNING`; se não retornou linha, devolve o agendamento existente com aquela chave (AGD-11).
-3. Violação `23P01` (exclusion) → 409 + `sugestoes` (3 próximos slots do mesmo serviço e barbeiro, ou de qualquer barbeiro).
+3. Violação `23P01` (exclusion) → 409 + `sugestoes` (3 próximos slots do mesmo serviço e barbeiro).
 
 ### Máquina de estados (`domain/status.py`)
 Tabela fechada de transições (AGD-09). Toda transição passa por `transition(status, event)`, que lança `InvalidTransition` → 409.
