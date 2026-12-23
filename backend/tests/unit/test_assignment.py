@@ -1,13 +1,11 @@
-"""AGD-03, AGD-04 e SRV-02: "qualquer um", faixa de preço e overrides."""
+"""AGD-04 e SRV-02: overrides por barbeiro e faixa de preço ("a partir de")."""
 
 from uuid import UUID
 
 from app.domain.assignment import (
-    Candidate,
     MemberService,
     PriceRange,
     Terms,
-    pick_any_member,
     price_range,
     terms_for,
 )
@@ -60,25 +58,3 @@ def test_price_range_with_a_single_eligible_member_is_one_price() -> None:
 def test_price_range_without_eligible_members_is_none() -> None:
     assert price_range(BASE, [MemberService(ANA, enabled=False)]) is None
     assert price_range(BASE, []) is None
-
-
-def test_any_member_picks_least_busy_tie_broken_by_id() -> None:
-    least_busy = [
-        Candidate(CAIO, busy_count=3),
-        Candidate(BRUNO, busy_count=1),
-        Candidate(ANA, busy_count=2),
-    ]
-    assert pick_any_member(least_busy) == BRUNO
-
-    # Empate em 1: vence o menor id, seja qual for a ordem da lista.
-    tie = [
-        Candidate(CAIO, busy_count=1),
-        Candidate(BRUNO, busy_count=1),
-        Candidate(ANA, busy_count=4),
-    ]
-    assert pick_any_member(tie) == BRUNO
-    assert pick_any_member(list(reversed(tie))) == BRUNO
-
-
-def test_any_member_without_candidates_is_none() -> None:
-    assert pick_any_member([]) is None
