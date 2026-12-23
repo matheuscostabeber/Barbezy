@@ -268,14 +268,14 @@ T17
 **Gate**: quick
 
 #### T17: Schemas de catálogo
-**What**: Schemas Pydantic de barbearia (slug, cor, fuso), serviço (duração múltipla de 15 entre 15–240, preço ≥ 0, categoria) e jornada.
-**Where**: `backend/app/modules/catalogo/schemas.py`
+**What**: Schemas Pydantic `BarbershopCreate` (slug, cor, fuso), `ServiceCreate` (duração múltipla de 15 entre 15–240, preço ≥ 0, categoria) e `WeeklySchedule` (faixas sem sobreposição).
+**Where**: `backend/app/modules/catalog/schemas.py`
 **Depends on**: T3
-**Requirement**: TEN-02, SRV-01
+**Requirement**: TEN-02, TEN-07, SRV-01
 **Quem escreve**: Claude (explicando)
 **Você aprende**: validadores do Pydantic (`field_validator`), mensagens de erro, como viram o OpenAPI.
 **Done when**:
-- [ ] Slug reservado/curto/maiúsculo rejeitado; duração 20 rejeitada; categoria fora da lista rejeitada
+- [x] Slug reservado/curto/maiúsculo rejeitado; duração 20 rejeitada; categoria fora da lista rejeitada
 **Tests**: unit
 **Gate**: quick
 
@@ -396,7 +396,7 @@ T26 -> T30
 
 #### T26: Onboarding e slug
 **What**: `POST /api/barbearias` (dono vira membro dono), `PATCH /slug` com regra de 30 dias e registro em `slug_antigo` por 12 meses.
-**Where**: `backend/app/modules/catalogo/barbearia_router.py`
+**Where**: `backend/app/modules/catalog/barbearia_router.py`
 **Depends on**: T25, T17, T24
 **Requirement**: TEN-01, TEN-02, TEN-03, TEN-04
 **Quem escreve**: Claude (explicando)
@@ -408,7 +408,7 @@ T26 -> T30
 
 #### T27: Equipe e convites
 **What**: Convidar por e-mail (link 7 dias), aceitar convite, listar e inativar membros.
-**Where**: `backend/app/modules/catalogo/equipe_router.py`
+**Where**: `backend/app/modules/catalog/equipe_router.py`
 **Depends on**: T26
 **Requirement**: TEN-05, TEN-06
 **Quem escreve**: Claude (explicando)
@@ -420,7 +420,7 @@ T26 -> T30
 
 #### T28: Jornadas e bloqueios
 **What**: CRUD de faixas de jornada (rejeita sobreposição) e bloqueios (recusa sobre agendamentos existentes, listando-os).
-**Where**: `backend/app/modules/catalogo/jornadas_router.py`
+**Where**: `backend/app/modules/catalog/jornadas_router.py`
 **Depends on**: T26
 **Requirement**: TEN-07
 **Quem escreve**: Claude (explicando)
@@ -432,7 +432,7 @@ T26 -> T30
 
 #### T29: Serviços e overrides
 **What**: CRUD de serviços, habilitar barbeiro por serviço, override de preço/duração, desativar; exclusão recusada quando há agendamentos.
-**Where**: `backend/app/modules/catalogo/servicos_router.py`
+**Where**: `backend/app/modules/catalog/servicos_router.py`
 **Depends on**: T26
 **Requirement**: SRV-03, SRV-05, SRV-06, SRV-07
 **Quem escreve**: Claude (explicando)
@@ -1014,7 +1014,7 @@ Proof: `cd frontend && pnpm playwright test e2e/publico.spec.ts -g "exibe logo c
 Proof: run int | test_public_page.py::test_html_tem_og_title_e_og_image PASSED
 
 **C10** - Serviço exige nome, duração múltipla de 15 entre 15 e 240, preço ≥ 0 e categoria válida (SRV-01, AC 1)
-Proof: run unit | test_catalogo_schemas.py::test_servico_valida_duracao_preco_categoria PASSED
+Proof: run unit | test_catalog_schemas.py::test_service_validates_duration_price_category PASSED
 
 **C11** - Override de preço e duração do barbeiro é usado nos agendamentos com ele (SRV-02, AC 2)
 Proof: run unit | test_assignment.py::test_override_of_price_and_duration_per_member PASSED
@@ -1218,7 +1218,7 @@ Proof: walk - parar o container da API na VPS e receber o e-mail do UptimeRobot;
 
 ## Handoff
 
-**Settled mid-build:** 2026-11-29 - Fase 0 sem make: T1 e T2 usam o gate `cd learning && uv run pytest -v` e `**Build**` fica `uv --version` até a T3 (user: "Não usaremos somente UV por enquanto? já que iremos começar com python"). Execução inline, sem sub-agentes (user: "Aqui na conversa"). 2026-11-29 - AD-013: Claude escreve todo o código e explica; Fase 0 removida; a execução começa na T3 (user: "Na maioria das vezes eu não irei fazer o código na mão. Você irá fazer o código e irá me explicar cada parte e eu irei revisar. Quando eu quiser escrever o código na mão, eu vou sinalizar. E eu quero pular essa parte de learning."). 2026-12-17 - AD-014: T10 e T11 (VPS, domínio, deploy) movidas para a Fase 10, depois de todo o código (user: "Eu quero deixar essa parte do VPS somente lá para quando eu for fazer o deploy da aplicação. Não tem como eu implementar todo o projeto para depois ir para essa parte da VPS?"). 2026-12-21 - T66 (revisão das telas do FigCraft para o MVP) adicionada antes da T47 (user: "sim, adiciona a task de revisão das telas"). 2026-12-21 - fluxo git: branch por task a partir da `develop`, commits em português, push e PR para a `develop` ao fim de cada task (user: "Cada task nova começa numa branch nova, criada a partir da develop atualizada. Ao concluir a task, fazer commits atômicos (Conventional Commits, em português e no infinitivo), dar push e abrir PR para a develop, nunca para a main."). 2026-12-21 - T4: Postgres do Docker exposto na porta 5433 do host, porque a 5432 já é usada por um Postgres instalado no Windows. 2026-12-21 - observabilidade básica: NFR-06 a NFR-09 e tasks T67–T69 (user: "registra isso como uma task nova na spec"); tracing com 10% de amostragem, logo após a T5; logs nunca com dados pessoais; monitor no UptimeRobot (respostas do usuário: "10%", "Logo após a T5", "Nunca", "UptimeRobot"). Mudança na spec e nas tasks aprovada em 2026-12-21 (user: "eu aprovo, pode commitar e abrir o PR"). 2026-12-21 - T68: o IP do cliente no log de acesso do uvicorn também sai como `[removido]`, pela regra da NFR-08 de que os logs identificam pessoas só por ID. 2026-12-21 - T8: `current_user_id` responde 401 até a T20 trocar pela sessão do cookie; cada transação da API roda como `app_user` (`SET LOCAL ROLE`), para a RLS valer também com o usuário administrador do banco local. 2026-12-21 - formato único de erro `{"code", "message"}` para 401/404/422/500, com códigos em inglês (`ERRO_INTERNO` vira `INTERNAL_ERROR`) (user: "Referente à questão do formato do erro 404 e 401, pode padronizar como você me recomendou"; códigos: "Inglês (Recomendado)"). 2026-12-22 - opção "qualquer um" removida: o cliente sempre escolhe o barbeiro; AGD-03 vira "barbeiro obrigatório" e AGD-04 vira o preço "a partir de" na lista de serviços (user: "Ficaria melhor se tivesse somente a opção de escolher os barbeiros, não de ter uma opção escrito qualquer um"; preço: "\"A partir de\" (Recomendado)"). 2026-12-22 - T13: a grade de 15 min segue o relógio da barbearia (:00, :15, :30, :45); um intervalo livre que começa fora da grade oferece o próximo quarto de hora. O "hoje" da antecedência máxima é o dia local da barbearia. Dependência `tzdata` adicionada, porque o Windows e imagens Docker enxutas não trazem o banco de fusos que o `zoneinfo` usa. 2026-12-23 - T16: a taxa de no-show é um `Decimal` de 0 a 1 com 3 casas, arredondado para cima no meio (0,0625 → 0,063), e vale 0 quando não há `COMPLETED` nem `NO_SHOW`; o resumo recebe totais por status já agregados no banco.
+**Settled mid-build:** 2026-11-29 - Fase 0 sem make: T1 e T2 usam o gate `cd learning && uv run pytest -v` e `**Build**` fica `uv --version` até a T3 (user: "Não usaremos somente UV por enquanto? já que iremos começar com python"). Execução inline, sem sub-agentes (user: "Aqui na conversa"). 2026-11-29 - AD-013: Claude escreve todo o código e explica; Fase 0 removida; a execução começa na T3 (user: "Na maioria das vezes eu não irei fazer o código na mão. Você irá fazer o código e irá me explicar cada parte e eu irei revisar. Quando eu quiser escrever o código na mão, eu vou sinalizar. E eu quero pular essa parte de learning."). 2026-12-17 - AD-014: T10 e T11 (VPS, domínio, deploy) movidas para a Fase 10, depois de todo o código (user: "Eu quero deixar essa parte do VPS somente lá para quando eu for fazer o deploy da aplicação. Não tem como eu implementar todo o projeto para depois ir para essa parte da VPS?"). 2026-12-21 - T66 (revisão das telas do FigCraft para o MVP) adicionada antes da T47 (user: "sim, adiciona a task de revisão das telas"). 2026-12-21 - fluxo git: branch por task a partir da `develop`, commits em português, push e PR para a `develop` ao fim de cada task (user: "Cada task nova começa numa branch nova, criada a partir da develop atualizada. Ao concluir a task, fazer commits atômicos (Conventional Commits, em português e no infinitivo), dar push e abrir PR para a develop, nunca para a main."). 2026-12-21 - T4: Postgres do Docker exposto na porta 5433 do host, porque a 5432 já é usada por um Postgres instalado no Windows. 2026-12-21 - observabilidade básica: NFR-06 a NFR-09 e tasks T67–T69 (user: "registra isso como uma task nova na spec"); tracing com 10% de amostragem, logo após a T5; logs nunca com dados pessoais; monitor no UptimeRobot (respostas do usuário: "10%", "Logo após a T5", "Nunca", "UptimeRobot"). Mudança na spec e nas tasks aprovada em 2026-12-21 (user: "eu aprovo, pode commitar e abrir o PR"). 2026-12-21 - T68: o IP do cliente no log de acesso do uvicorn também sai como `[removido]`, pela regra da NFR-08 de que os logs identificam pessoas só por ID. 2026-12-21 - T8: `current_user_id` responde 401 até a T20 trocar pela sessão do cookie; cada transação da API roda como `app_user` (`SET LOCAL ROLE`), para a RLS valer também com o usuário administrador do banco local. 2026-12-21 - formato único de erro `{"code", "message"}` para 401/404/422/500, com códigos em inglês (`ERRO_INTERNO` vira `INTERNAL_ERROR`) (user: "Referente à questão do formato do erro 404 e 401, pode padronizar como você me recomendou"; códigos: "Inglês (Recomendado)"). 2026-12-22 - opção "qualquer um" removida: o cliente sempre escolhe o barbeiro; AGD-03 vira "barbeiro obrigatório" e AGD-04 vira o preço "a partir de" na lista de serviços (user: "Ficaria melhor se tivesse somente a opção de escolher os barbeiros, não de ter uma opção escrito qualquer um"; preço: "\"A partir de\" (Recomendado)"). 2026-12-22 - T13: a grade de 15 min segue o relógio da barbearia (:00, :15, :30, :45); um intervalo livre que começa fora da grade oferece o próximo quarto de hora. O "hoje" da antecedência máxima é o dia local da barbearia. Dependência `tzdata` adicionada, porque o Windows e imagens Docker enxutas não trazem o banco de fusos que o `zoneinfo` usa. 2026-12-23 - T16: a taxa de no-show é um `Decimal` de 0 a 1 com 3 casas, arredondado para cima no meio (0,0625 → 0,063), e vale 0 quando não há `COMPLETED` nem `NO_SHOW`; o resumo recebe totais por status já agregados no banco. 2026-12-23 - T17: módulo `app/modules/catalog` (AD-015); slug inválido ou reservado dá 422 com `type` `slug_unavailable`, que a tela mostra como "Endereço indisponível"; reservados = rotas do site (`painel`, `api`, `admin`, `entrar`, `conta`, `assets`, `cancelar`) mais `ajuda`, `barbezy`, `login`, `privacidade`, `sair`, `static`, `suporte`, `termos`, `www`; categorias `haircut`, `beard`, `combo`, `other`; `weekday` 0 = segunda; nome até 100 caracteres e descrição até 500.
 **Dispatched:** none
 **Walked:** none
 
