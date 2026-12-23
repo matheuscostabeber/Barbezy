@@ -176,7 +176,7 @@ Repositório vazio (greenfield). Reuso vem de bibliotecas:
   - `POST /api/auth/totp/setup` → `{otpauthUri}` · `POST /api/auth/totp/verify {codigo}`
   - `GET /api/auth/google/login` → redirect · `GET /api/auth/google/callback` → cookie + redirect
   - `POST /api/auth/logout` · `GET /api/me/sessoes` · `DELETE /api/me/sessoes/{id}`
-- **Sessão**: token aleatório de 32 bytes no cookie `sessao`; no banco fica só o SHA-256 dele. Dependência `usuario_atual` busca a sessão pelo hash, confere `expira_em` e `revogado_em`.
+- **Sessão**: token aleatório de 32 bytes no cookie `session`; no banco (`sessions.token_hash`) fica só o SHA-256 dele. Dependência `current_user_id` busca a sessão pelo hash, confere `expires_at` e `revoked_at`.
 - **Rate limit**: janela deslizante no Redis por identificador e por IP (`core/rate_limit.py`).
 
 ### Catálogo (`backend/app/modules/catalog`)

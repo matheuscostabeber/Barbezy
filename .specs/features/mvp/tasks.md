@@ -290,14 +290,14 @@ T21 -> T24
 ```
 
 #### T18: Tabelas de identidade
-**What**: Migration de `identidade`, `sessao`, `otp`.
-**Where**: `backend/alembic/versions/0003_identidade.py`
+**What**: Migration de `identities`, `sessions`, `otps` (globais, sem RLS de tenant).
+**Where**: `backend/alembic/versions/0003_identity.py`
 **Depends on**: T8
 **Requirement**: AUTH-06
 **Quem escreve**: Claude (explicando)
 **Você aprende**: índices únicos, por que guardar hash e não o token.
 **Done when**:
-- [ ] Migration aplica; `unique(provedor, sub)` e `unique(token_hash)` testados
+- [x] Migration aplica; `unique(provider, sub)` e `unique(token_hash)` testados
 **Tests**: integration
 **Gate**: full
 

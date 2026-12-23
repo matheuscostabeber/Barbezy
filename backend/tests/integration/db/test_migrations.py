@@ -1,4 +1,4 @@
-"""T6: a migration base aplica e reverte num banco limpo e cria os roles do design."""
+"""T6 e T18: as migrations aplicam e revertem num banco limpo e criam os roles do design."""
 
 import asyncio
 
@@ -10,7 +10,7 @@ from support import alembic_config, query
 
 from app.core.db import create_engine, create_session_factory
 
-BASE_TABLES = {"users", "barbershops", "members"}
+TABLES = {"users", "barbershops", "members", "identities", "sessions", "otps"}
 APP_ROLES = {"app_owner", "app_user", "app_admin"}
 
 
@@ -31,7 +31,7 @@ def test_migration_applies_and_reverts_on_clean_database(postgres_url: str) -> N
     command.upgrade(config, "head")
     # Tabelas com dono app_owner: a API, que conecta como app_user, não é dona e não
     # escapa da RLS (T7).
-    assert public_tables(postgres_url) == dict.fromkeys(BASE_TABLES, "app_owner")
+    assert public_tables(postgres_url) == dict.fromkeys(TABLES, "app_owner")
     assert set(existing_roles(postgres_url)) == APP_ROLES
 
     command.downgrade(config, "base")
@@ -40,7 +40,7 @@ def test_migration_applies_and_reverts_on_clean_database(postgres_url: str) -> N
 
     # Reverter não deixa sobra que impeça aplicar de novo.
     command.upgrade(config, "head")
-    assert set(public_tables(postgres_url)) == BASE_TABLES
+    assert set(public_tables(postgres_url)) == TABLES
     command.downgrade(config, "base")
 
 
