@@ -1,15 +1,17 @@
-"""Cria o app FastAPI: rotas, banco, Sentry e os handlers de erro."""
+"""Cria o app FastAPI: rotas, banco, Redis, Sentry e os handlers de erro."""
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 import sentry_sdk
 from fastapi import FastAPI
+from redis.asyncio import Redis
 
 from app.core.config import Settings, get_settings
 from app.core.db import create_engine, create_session_factory
 from app.core.errors import register_error_handlers
 from app.core.logging import configurar_logging
+from app.core.rate_limit import RateLimiter
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -38,7 +40,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # fechada quando ela para.
         engine = create_engine(settings.database_url)
         app.state.session_factory = create_session_factory(engine)
+        # Os timeouts fazem um Redis fora do ar virar erro em 2 s, em vez de travar o login.
+        app.state.redis = Redis.from_url(
+            settings.redis_url, socket_connect_timeout=2, socket_timeout=2
+        )
+        app.state.rate_limiter = RateLimiter(app.state.redis)
         yield
+        await app.state.redis.aclose()
         await engine.dispose()
 
     app = FastAPI(

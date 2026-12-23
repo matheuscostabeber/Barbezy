@@ -1,4 +1,4 @@
-"""Postgres descartável para os testes de integração (precisa do Docker aberto)."""
+"""Postgres e Redis descartáveis para os testes de integração (precisa do Docker aberto)."""
 
 from collections.abc import Iterator
 
@@ -6,9 +6,26 @@ import pytest
 from alembic import command
 from support import alembic_config
 from testcontainers.community.postgres import PostgresContainer
+from testcontainers.community.redis import RedisContainer
 
-# Mesma imagem do docker compose local e de produção.
+# Mesmas imagens do docker compose local e de produção.
 POSTGRES_IMAGE = "postgres:16-alpine"
+REDIS_IMAGE = "redis:7-alpine"
+
+
+@pytest.fixture(scope="session")
+def redis_container() -> Iterator[RedisContainer]:
+    with RedisContainer(REDIS_IMAGE) as redis:
+        yield redis
+
+
+@pytest.fixture
+def redis_url(redis_container: RedisContainer) -> str:
+    """Redis vazio a cada teste."""
+    redis_container.get_client().flushdb()
+    host = redis_container.get_container_host_ip()
+    port = redis_container.get_exposed_port(redis_container.port)
+    return f"redis://{host}:{port}/0"
 
 
 @pytest.fixture(scope="session")

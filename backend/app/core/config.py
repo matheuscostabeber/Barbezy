@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     # Padrão = Postgres do docker compose local (infra/docker-compose.yml, porta 5433).
     # Em produção vem da variável DATABASE_URL, com o usuário de login da API.
     database_url: str = "postgresql+asyncpg://barbezy:barbezy@localhost:5433/barbezy"
+    # Padrão = Redis do docker compose local. Guarda o rate limit, o cache e a fila.
+    redis_url: str = "redis://localhost:6379/0"
     # Vazio = Sentry desligado (o normal na máquina local).
     sentry_dsn: str | None = None
     # Fração das requisições cujo tempo vai para o Sentry (0.1 = 10%). Medir tudo custaria

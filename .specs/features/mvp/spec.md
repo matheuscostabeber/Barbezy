@@ -422,7 +422,7 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 | CAN-08 | P1: Cancelamento | Tasks | Pending |
 | CAN-09 | P1: Cancelamento | Tasks | Pending |
 | AUTH-01 | P1: Autenticação | Tasks | Pending |
-| AUTH-02 | P1: Autenticação | Tasks | Pending |
+| AUTH-02 | P1: Autenticação | Tasks | Implementing |
 | AUTH-03 | P1: Autenticação | Tasks | Pending |
 | AUTH-04 | P1: Autenticação | Tasks | Pending |
 | AUTH-05 | P1: Autenticação | Tasks | Pending |
