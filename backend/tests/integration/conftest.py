@@ -22,7 +22,8 @@ def redis_container() -> Iterator[RedisContainer]:
 @pytest.fixture
 def redis_url(redis_container: RedisContainer) -> str:
     """Redis vazio a cada teste."""
-    redis_container.get_client().flushdb()
+    with redis_container.get_client() as client:
+        client.flushdb()
     host = redis_container.get_container_host_ip()
     port = redis_container.get_exposed_port(redis_container.port)
     return f"redis://{host}:{port}/0"
