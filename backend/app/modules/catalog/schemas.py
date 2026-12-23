@@ -22,6 +22,7 @@ from pydantic import (
 from pydantic_core import PydanticCustomError
 
 DEFAULT_TIMEZONE = "America/Sao_Paulo"
+QUARTER_HOUR_MIN = 15
 
 SLUG_PATTERN = re.compile(r"[a-z0-9-]{3,40}")
 
@@ -73,6 +74,10 @@ def _check_local_time(value: time) -> time:
     # próprio seria ambíguo, e comparar com um sem fuso lança TypeError.
     if value.tzinfo is not None:
         raise PydanticCustomError("time_with_timezone", "Informe o horário sem fuso")
+    # Na grade de 15 min dos horários livres (domain/slots.py), uma jornada às
+    # 09:10 deixaria 5 minutos sem uso; por isso só :00, :15, :30 e :45.
+    if value.minute % QUARTER_HOUR_MIN or value.second or value.microsecond:
+        raise PydanticCustomError("not_quarter_hour", "Use horários de 15 em 15 minutos")
     return value
 
 
