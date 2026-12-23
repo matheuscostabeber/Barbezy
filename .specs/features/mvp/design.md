@@ -120,7 +120,7 @@ barbezy/
 └── .github/workflows/          ci.yml, deploy.yml
 ```
 
-`backend/app/domain` é Python puro, sem banco e sem HTTP. Toda regra de negócio mora ali e é testada por unidade. A API é a única autoridade: o site recebe valores já calculados (`cancelavelAte`, `remarcavelAte`, `faixaPreco`) e não recalcula regras.
+`backend/app/domain` é Python puro, sem banco e sem HTTP. Toda regra de negócio mora ali e é testada por unidade. A API é a única autoridade: o site recebe valores já calculados (`cancelable_until`, `reschedulable_until`, o preço "a partir de") e não recalcula regras.
 
 ---
 
@@ -195,7 +195,7 @@ Repositório vazio (greenfield). Reuso vem de bibliotecas:
   - `POST /api/agendamentos/{id}/{cancelar|remarcar|concluir|no-show}`
   - `GET /api/agendamentos/cancelar?token=` e `POST` correspondente (link assinado HMAC, expira no início)
   - `GET /api/barbearias/{id}/agenda?de=&ate=&membro=` (painel) · `GET /api/me/agendamentos` (cliente)
-- **Reuses**: `domain/slots.py`, `domain/status.py`, `domain/assignment.py`, `domain/politica.py`.
+- **Reuses**: `domain/slots.py`, `domain/status.py`, `domain/assignment.py`, `domain/policy.py`.
 
 ### Notificações (`backend/app/modules/notificacoes`)
 - **Purpose**: Outbox → arq → e-mail.

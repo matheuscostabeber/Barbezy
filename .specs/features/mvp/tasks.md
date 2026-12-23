@@ -244,14 +244,14 @@ T17
 **Gate**: quick
 
 #### T15: Política de cancelamento, remarcação e no-show
-**What**: Decide se pode cancelar, remarcar ou marcar no-show a partir de agora, início e janela; calcula `cancelavelAte` e `remarcavelAte`.
-**Where**: `backend/app/domain/politica.py`
+**What**: `can_client_cancel`, `can_reschedule` e `can_mark_no_show` decidem a partir de agora, início e janela; `deadlines` calcula `cancelable_until` e `reschedulable_until`.
+**Where**: `backend/app/domain/policy.py`
 **Depends on**: T12
 **Requirement**: CAN-04, CAN-05, CAN-06, CAN-07
 **Quem escreve**: Claude (explicando)
 **Você aprende**: testar fronteiras (exatamente no limite, 1 min antes, 1 min depois).
 **Done when**:
-- [ ] Fronteiras: janela −1 min / exata / +1 min; no-show antes do início, no início e em 24 h + 1 min
+- [x] Fronteiras: janela −1 min / exata / +1 min; no-show antes do início, no início e em 24 h + 1 min
 **Tests**: unit
 **Gate**: quick
 
@@ -1077,16 +1077,16 @@ Proof: run int | test_transicoes.py::test_cliente_cancela_depois_do_inicio_409 P
 Proof: run int | test_transicoes.py::test_barbearia_cancela PASSED
 
 **C31** - Remarcar com antecedência ≥ janela é permitido (CAN-04, AC 4)
-Proof: run unit | test_politica.py::test_remarcar_com_antecedencia_maior_ou_igual_janela PASSED
+Proof: run unit | test_policy.py::test_reschedule_with_notice_greater_or_equal_window[exact] PASSED
 
 **C32** - Remarcar com antecedência < janela é recusado (CAN-05, AC 5)
-Proof: run unit | test_politica.py::test_remarcar_dentro_da_janela_recusado PASSED
+Proof: run unit | test_policy.py::test_reschedule_inside_window_is_refused[minus_1min] PASSED
 
 **C33** - No-show até 24 h após o início é permitido (CAN-06, AC 6)
-Proof: run unit | test_politica.py::test_no_show_ate_24h PASSED
+Proof: run unit | test_policy.py::test_no_show_up_to_24h[exactly_24h] PASSED
 
 **C34** - No-show antes do início ou após 24 h é recusado (CAN-07, AC 7)
-Proof: run unit | test_politica.py::test_no_show_antes_do_inicio_ou_apos_24h_recusado PASSED
+Proof: run unit | test_policy.py::test_no_show_before_start_or_after_24h_is_refused[24h_plus_1min] PASSED
 
 **C35** - Link de cancelamento antes do início cancela sem login (CAN-08, AC 8)
 Proof: run int | test_link_cancelamento.py::test_link_valido_cancela_sem_login PASSED
