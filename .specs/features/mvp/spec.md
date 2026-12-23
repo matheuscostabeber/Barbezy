@@ -386,15 +386,15 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
 | TEN-01 | P1: Cadastro | Tasks | Pending |
-| TEN-02 | P1: Cadastro | Tasks | Pending |
+| TEN-02 | P1: Cadastro | Tasks | Implementing |
 | TEN-03 | P1: Cadastro | Tasks | Pending |
 | TEN-04 | P1: Cadastro | Tasks | Pending |
 | TEN-05 | P1: Cadastro | Tasks | Pending |
 | TEN-06 | P1: Cadastro | Tasks | Pending |
-| TEN-07 | P1: Cadastro | Tasks | Pending |
+| TEN-07 | P1: Cadastro | Tasks | Implementing |
 | TEN-08 | P1: Cadastro | Tasks | Pending |
 | TEN-09 | P1: Cadastro | Tasks | Pending |
-| SRV-01 | P1: Serviços | Tasks | Pending |
+| SRV-01 | P1: Serviços | Tasks | Implementing |
 | SRV-02 | P1: Serviços | Tasks | Implementing |
 | SRV-03 | P1: Serviços | Tasks | Pending |
 | SRV-04 | P1: Serviços | Tasks | Pending |

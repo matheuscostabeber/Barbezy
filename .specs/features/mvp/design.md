@@ -95,7 +95,7 @@ barbezy/
 │   │   ├── worker.py           WorkerSettings do arq (funções, crons, max_tries)
 │   │   ├── core/               config, db (engine/sessão), tenancy, rate_limit, permissoes, erros
 │   │   ├── domain/             regras puras sem I/O: slots, status, assignment, policy, metrics
-│   │   └── modules/            auth, catalogo, agenda, notificacoes, relatorios, privacidade, public_page
+│   │   └── modules/            auth, catalog, agenda, notificacoes, relatorios, privacidade, public_page
 │   │                           cada um com models.py, schemas.py, service.py, router.py
 │   └── tests/
 │       ├── unit/               domínio, schemas, adapters puros (sem banco)
@@ -179,7 +179,7 @@ Repositório vazio (greenfield). Reuso vem de bibliotecas:
 - **Sessão**: token aleatório de 32 bytes no cookie `sessao`; no banco fica só o SHA-256 dele. Dependência `usuario_atual` busca a sessão pelo hash, confere `expira_em` e `revogado_em`.
 - **Rate limit**: janela deslizante no Redis por identificador e por IP (`core/rate_limit.py`).
 
-### Catálogo (`backend/app/modules/catalogo`)
+### Catálogo (`backend/app/modules/catalog`)
 - **Purpose**: Barbearia, slug, identidade visual, equipe, convites, jornadas, bloqueios, serviços e overrides.
 - **Interfaces**: REST em `/api/barbearias/{id}/{servicos,membros,convites,jornadas,bloqueios}`; `POST /api/barbearias` (onboarding); `PATCH /api/barbearias/{id}/slug`.
 
