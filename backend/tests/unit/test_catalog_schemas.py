@@ -205,3 +205,16 @@ def test_weekly_schedule_accepts_touching_ranges_and_other_days() -> None:
     )
 
     assert len(schedule.ranges) == 3
+
+
+@pytest.mark.parametrize(
+    ("start", "end"),
+    [("09:00Z", "12:00"), ("09:00", "12:00-03:00"), ("09:00Z", "12:00Z")],
+)
+def test_working_hours_reject_times_with_timezone(start: str, end: str) -> None:
+    # A jornada é relógio local da barbearia; fuso no horário seria ambíguo
+    # (e misturar com e sem fuso quebrava a comparação com TypeError → 500).
+    with pytest.raises(ValidationError) as raised:
+        WorkingHoursRange.model_validate({"weekday": 0, "start": start, "end": end})
+
+    assert {error_type for _, error_type in error_types(raised.value)} == {"time_with_timezone"}

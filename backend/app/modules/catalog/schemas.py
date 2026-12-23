@@ -68,10 +68,19 @@ def _check_timezone(name: str) -> str:
     return name
 
 
+def _check_local_time(value: time) -> time:
+    # A jornada é horário de relógio no fuso da barbearia; um horário com fuso
+    # próprio seria ambíguo, e comparar com um sem fuso lança TypeError.
+    if value.tzinfo is not None:
+        raise PydanticCustomError("time_with_timezone", "Informe o horário sem fuso")
+    return value
+
+
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 Slug = Annotated[str, AfterValidator(_check_slug)]
 TimeZoneName = Annotated[str, AfterValidator(_check_timezone)]
 HexColor = Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")]
+LocalTime = Annotated[time, AfterValidator(_check_local_time)]
 Category = Literal["haircut", "beard", "combo", "other"]
 
 
@@ -96,8 +105,8 @@ class WorkingHoursRange(BaseModel):
     """Uma faixa da jornada. `weekday` segue o Python: 0 = segunda, 6 = domingo."""
 
     weekday: Annotated[int, Field(ge=0, le=6)]
-    start: time
-    end: time
+    start: LocalTime
+    end: LocalTime
 
     @model_validator(mode="after")
     def _end_after_start(self) -> Self:
