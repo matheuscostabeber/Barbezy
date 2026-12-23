@@ -218,3 +218,23 @@ def test_working_hours_reject_times_with_timezone(start: str, end: str) -> None:
         WorkingHoursRange.model_validate({"weekday": 0, "start": start, "end": end})
 
     assert {error_type for _, error_type in error_types(raised.value)} == {"time_with_timezone"}
+
+
+@pytest.mark.parametrize("clock", ["09:00", "09:15", "09:30", "09:45"])
+def test_working_hours_accept_quarter_hours(clock: str) -> None:
+    item = WorkingHoursRange.model_validate({"weekday": 0, "start": clock, "end": "18:00"})
+
+    assert item.start.strftime("%H:%M") == clock
+
+
+@pytest.mark.parametrize(
+    ("start", "end"),
+    [("09:10", "18:00"), ("09:00", "17:50"), ("09:00:30", "18:00"), ("09:00", "18:00:00.5")],
+    ids=["start_10min", "end_50min", "seconds", "microseconds"],
+)
+def test_working_hours_must_be_on_quarter_hours(start: str, end: str) -> None:
+    # Jornada fora da grade de 15 min deixaria minutos sem uso no começo ou no fim.
+    with pytest.raises(ValidationError) as raised:
+        WorkingHoursRange.model_validate({"weekday": 0, "start": start, "end": end})
+
+    assert {error_type for _, error_type in error_types(raised.value)} == {"not_quarter_hour"}
