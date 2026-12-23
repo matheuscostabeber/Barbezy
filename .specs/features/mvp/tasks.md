@@ -231,15 +231,15 @@ T17
 **Tests**: unit
 **Gate**: quick
 
-#### T14: Atribuição "qualquer um", overrides e faixa de preço
-**What**: `pick_any_member` escolhe o barbeiro elegível com menos ocupantes no dia (desempate por id); `terms_for` aplica override de preço/duração; `price_range` calcula a faixa mín–máx.
+#### T14: Overrides e faixa de preço
+**What**: `terms_for` aplica override de preço/duração; `price_range` calcula a faixa mín–máx entre barbeiros habilitados (base do "a partir de").
 **Where**: `backend/app/domain/assignment.py`
 **Depends on**: T13
-**Requirement**: AGD-03, AGD-04, SRV-02
+**Requirement**: AGD-04, SRV-02
 **Quem escreve**: Claude (explicando)
-**Você aprende**: funções puras, `dataclass`, ordenação com chave composta.
+**Você aprende**: funções puras, `dataclass`, `None` versus zero em campos opcionais.
 **Done when**:
-- [x] Empate resolvido por id; faixa considera só elegíveis e overrides
+- [x] Override vale por campo; faixa considera só habilitados e overrides
 **Tests**: unit
 **Gate**: quick
 
@@ -443,14 +443,15 @@ T26 -> T30
 **Gate**: full
 
 #### T30: Página pública e prévia do link
-**What**: `GET /api/public/{slug}` e `GET /{path}` devolvendo `index.html` com `og:title`/`og:image`, 301 para slug antigo e 404 "Barbearia não encontrada".
+**What**: `GET /api/public/{slug}` (serviços com menor preço e se o preço varia) e `GET /{path}` devolvendo `index.html` com `og:title`/`og:image`, 301 para slug antigo e 404 "Barbearia não encontrada".
 **Where**: `backend/app/modules/public_page/router.py`
-**Depends on**: T26
-**Requirement**: TEN-09
+**Depends on**: T26, T14
+**Requirement**: TEN-09, AGD-04
 **Quem escreve**: Claude (explicando)
 **Você aprende**: como o WhatsApp lê meta tags, HTML a partir do backend, escapar texto contra injeção.
 **Done when**:
 - [ ] HTML de slug ativo tem OG corretos; nome com `<script>` sai escapado; slug inexistente → 404
+- [ ] Serviço com override traz o menor preço e `price_varies`; desabilitado não entra no cálculo
 **Tests**: integration
 **Gate**: full
 
@@ -486,14 +487,14 @@ T33 -> T36
 **Gate**: full
 
 #### T33: Criar agendamento
-**What**: `POST /api/barbearias/{id}/agendamentos` com `Idempotency-Key`, "qualquer um", preço congelado, 409 com 3 sugestões, outbox.
+**What**: `POST /api/barbearias/{id}/agendamentos` com `Idempotency-Key`, barbeiro obrigatório e habilitado, preço congelado, 409 com 3 sugestões do mesmo barbeiro, outbox.
 **Where**: `backend/app/modules/agenda/criar.py`
 **Depends on**: T32, T14, T12
 **Requirement**: AGD-03, AGD-05, AGD-06, AGD-07, AGD-11, SRV-04
 **Quem escreve**: Claude (explicando)
 **Você aprende**: transações, tratar erro do banco (23P01) e transformar em resposta HTTP.
 **Done when**:
-- [ ] Cria `CONFIRMADO` "pagar no local"; conflito → 409 + 3 sugestões; mesma chave → mesmo agendamento
+- [ ] Cria `CONFIRMADO` "pagar no local"; conflito → 409 + 3 sugestões; mesma chave → mesmo agendamento; sem barbeiro → 422; barbeiro desabilitado → recusado
 **Tests**: integration
 **Gate**: full
 
@@ -730,19 +731,19 @@ T49 -> T54
 **Gate**: full
 
 #### T50: Página pública da barbearia
-**What**: `/{slug}` com logo, capa, cor de destaque, serviços ativos e preços.
+**What**: `/{slug}` com logo, capa, cor de destaque, serviços ativos e preços ("a partir de" quando variam).
 **Where**: `frontend/src/features/publico/PaginaBarbearia.tsx`
 **Depends on**: T49, T30
-**Requirement**: TEN-08, SRV-06
+**Requirement**: TEN-08, SRV-06, AGD-04
 **Quem escreve**: Claude (explicando)
 **Você aprende**: buscar dados com hooks gerados, CSS variável para a cor da barbearia.
 **Done when**:
-- [ ] E2E: logo, capa e cor exibidos; serviço desativado não aparece
+- [ ] E2E: logo, capa e cor exibidos; serviço desativado não aparece; preço variável aparece como "a partir de"
 **Tests**: e2e
 **Gate**: full
 
 #### T51: Fluxo de agendamento
-**What**: Serviço → barbeiro/"qualquer um" (faixa de preço) → data/horário → login preservando a seleção → confirmação; 409 mostra sugestões.
+**What**: Serviço → barbeiro (com o preço de cada um) → data/horário → login preservando a seleção → confirmação com o preço final; 409 mostra sugestões.
 **Where**: `frontend/src/features/agendar/FluxoAgendamento.tsx`
 **Depends on**: T50, T33
 **Requirement**: AGD-04, AGD-06, AGD-08
@@ -1039,10 +1040,10 @@ Proof: run unit | test_slots.py::test_slots_are_shift_minus_blocks_and_busy_on_1
 **C18** - Slots respeitam antecedência mínima de 2 h e máxima de 30 dias (AGD-02, AC 2)
 Proof: run unit | test_slots.py::test_slots_respect_min_and_max_notice PASSED
 
-**C19** - "Qualquer um" atribui o barbeiro com menos ocupantes no dia, desempate por id (AGD-03, AC 3)
-Proof: run unit | test_assignment.py::test_any_member_picks_least_busy_tie_broken_by_id PASSED
+**C19** - Criar agendamento sem barbeiro é recusado com 422 (AGD-03, AC 3)
+Proof: run int | test_agendamento_criar.py::test_requires_member_id PASSED
 
-**C20** - "Qualquer um" mostra faixa mín–máx entre elegíveis (AGD-04, AC 4)
+**C20** - O preço "a partir de" é o menor entre os barbeiros habilitados, com overrides (AGD-04, AC 4)
 Proof: run unit | test_assignment.py::test_price_range_between_eligible_members PASSED
 
 **C21** - O banco impede dois agendamentos ocupantes sobrepostos do mesmo barbeiro (AGD-05, AC 5)
@@ -1217,7 +1218,7 @@ Proof: walk - parar o container da API na VPS e receber o e-mail do UptimeRobot;
 
 ## Handoff
 
-**Settled mid-build:** 2026-11-29 - Fase 0 sem make: T1 e T2 usam o gate `cd learning && uv run pytest -v` e `**Build**` fica `uv --version` até a T3 (user: "Não usaremos somente UV por enquanto? já que iremos começar com python"). Execução inline, sem sub-agentes (user: "Aqui na conversa"). 2026-11-29 - AD-013: Claude escreve todo o código e explica; Fase 0 removida; a execução começa na T3 (user: "Na maioria das vezes eu não irei fazer o código na mão. Você irá fazer o código e irá me explicar cada parte e eu irei revisar. Quando eu quiser escrever o código na mão, eu vou sinalizar. E eu quero pular essa parte de learning."). 2026-12-17 - AD-014: T10 e T11 (VPS, domínio, deploy) movidas para a Fase 10, depois de todo o código (user: "Eu quero deixar essa parte do VPS somente lá para quando eu for fazer o deploy da aplicação. Não tem como eu implementar todo o projeto para depois ir para essa parte da VPS?"). 2026-12-21 - T66 (revisão das telas do FigCraft para o MVP) adicionada antes da T47 (user: "sim, adiciona a task de revisão das telas"). 2026-12-21 - fluxo git: branch por task a partir da `develop`, commits em português, push e PR para a `develop` ao fim de cada task (user: "Cada task nova começa numa branch nova, criada a partir da develop atualizada. Ao concluir a task, fazer commits atômicos (Conventional Commits, em português e no infinitivo), dar push e abrir PR para a develop, nunca para a main."). 2026-12-21 - T4: Postgres do Docker exposto na porta 5433 do host, porque a 5432 já é usada por um Postgres instalado no Windows. 2026-12-21 - observabilidade básica: NFR-06 a NFR-09 e tasks T67–T69 (user: "registra isso como uma task nova na spec"); tracing com 10% de amostragem, logo após a T5; logs nunca com dados pessoais; monitor no UptimeRobot (respostas do usuário: "10%", "Logo após a T5", "Nunca", "UptimeRobot"). Mudança na spec e nas tasks aprovada em 2026-12-21 (user: "eu aprovo, pode commitar e abrir o PR"). 2026-12-21 - T68: o IP do cliente no log de acesso do uvicorn também sai como `[removido]`, pela regra da NFR-08 de que os logs identificam pessoas só por ID. 2026-12-21 - T8: `current_user_id` responde 401 até a T20 trocar pela sessão do cookie; cada transação da API roda como `app_user` (`SET LOCAL ROLE`), para a RLS valer também com o usuário administrador do banco local. 2026-12-21 - formato único de erro `{"code", "message"}` para 401/404/422/500, com códigos em inglês (`ERRO_INTERNO` vira `INTERNAL_ERROR`) (user: "Referente à questão do formato do erro 404 e 401, pode padronizar como você me recomendou"; códigos: "Inglês (Recomendado)"). 2026-12-22 - T13: a grade de 15 min segue o relógio da barbearia (:00, :15, :30, :45); um intervalo livre que começa fora da grade oferece o próximo quarto de hora. O "hoje" da antecedência máxima é o dia local da barbearia. Dependência `tzdata` adicionada, porque o Windows e imagens Docker enxutas não trazem o banco de fusos que o `zoneinfo` usa.
+**Settled mid-build:** 2026-11-29 - Fase 0 sem make: T1 e T2 usam o gate `cd learning && uv run pytest -v` e `**Build**` fica `uv --version` até a T3 (user: "Não usaremos somente UV por enquanto? já que iremos começar com python"). Execução inline, sem sub-agentes (user: "Aqui na conversa"). 2026-11-29 - AD-013: Claude escreve todo o código e explica; Fase 0 removida; a execução começa na T3 (user: "Na maioria das vezes eu não irei fazer o código na mão. Você irá fazer o código e irá me explicar cada parte e eu irei revisar. Quando eu quiser escrever o código na mão, eu vou sinalizar. E eu quero pular essa parte de learning."). 2026-12-17 - AD-014: T10 e T11 (VPS, domínio, deploy) movidas para a Fase 10, depois de todo o código (user: "Eu quero deixar essa parte do VPS somente lá para quando eu for fazer o deploy da aplicação. Não tem como eu implementar todo o projeto para depois ir para essa parte da VPS?"). 2026-12-21 - T66 (revisão das telas do FigCraft para o MVP) adicionada antes da T47 (user: "sim, adiciona a task de revisão das telas"). 2026-12-21 - fluxo git: branch por task a partir da `develop`, commits em português, push e PR para a `develop` ao fim de cada task (user: "Cada task nova começa numa branch nova, criada a partir da develop atualizada. Ao concluir a task, fazer commits atômicos (Conventional Commits, em português e no infinitivo), dar push e abrir PR para a develop, nunca para a main."). 2026-12-21 - T4: Postgres do Docker exposto na porta 5433 do host, porque a 5432 já é usada por um Postgres instalado no Windows. 2026-12-21 - observabilidade básica: NFR-06 a NFR-09 e tasks T67–T69 (user: "registra isso como uma task nova na spec"); tracing com 10% de amostragem, logo após a T5; logs nunca com dados pessoais; monitor no UptimeRobot (respostas do usuário: "10%", "Logo após a T5", "Nunca", "UptimeRobot"). Mudança na spec e nas tasks aprovada em 2026-12-21 (user: "eu aprovo, pode commitar e abrir o PR"). 2026-12-21 - T68: o IP do cliente no log de acesso do uvicorn também sai como `[removido]`, pela regra da NFR-08 de que os logs identificam pessoas só por ID. 2026-12-21 - T8: `current_user_id` responde 401 até a T20 trocar pela sessão do cookie; cada transação da API roda como `app_user` (`SET LOCAL ROLE`), para a RLS valer também com o usuário administrador do banco local. 2026-12-21 - formato único de erro `{"code", "message"}` para 401/404/422/500, com códigos em inglês (`ERRO_INTERNO` vira `INTERNAL_ERROR`) (user: "Referente à questão do formato do erro 404 e 401, pode padronizar como você me recomendou"; códigos: "Inglês (Recomendado)"). 2026-12-22 - opção "qualquer um" removida: o cliente sempre escolhe o barbeiro; AGD-03 vira "barbeiro obrigatório" e AGD-04 vira o preço "a partir de" na lista de serviços (user: "Ficaria melhor se tivesse somente a opção de escolher os barbeiros, não de ter uma opção escrito qualquer um"; preço: "\"A partir de\" (Recomendado)"). 2026-12-22 - T13: a grade de 15 min segue o relógio da barbearia (:00, :15, :30, :45); um intervalo livre que começa fora da grade oferece o próximo quarto de hora. O "hoje" da antecedência máxima é o dia local da barbearia. Dependência `tzdata` adicionada, porque o Windows e imagens Docker enxutas não trazem o banco de fusos que o `zoneinfo` usa.
 **Dispatched:** none
 **Walked:** none
 

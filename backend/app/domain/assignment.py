@@ -1,10 +1,11 @@
-"""Barbeiro "qualquer um", overrides e faixa de preço (AGD-03, AGD-04, SRV-02).
+"""Overrides por barbeiro e faixa de preço (AGD-04, SRV-02).
 
-Funções puras. Quem chama já filtrou os candidatos do "qualquer um": barbeiros
-habilitados para o serviço e livres no horário escolhido.
+Funções puras. O cliente sempre escolhe o barbeiro; a faixa serve para a lista
+de serviços mostrar "a partir de" o menor preço quando os barbeiros cobram
+valores diferentes.
 """
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable
 from dataclasses import dataclass
 from uuid import UUID
 
@@ -33,14 +34,6 @@ class PriceRange:
     max_cents: int
 
 
-@dataclass(frozen=True)
-class Candidate:
-    """Barbeiro livre no horário e quantos agendamentos ocupantes tem no dia."""
-
-    member_id: UUID
-    busy_count: int
-
-
 def terms_for(service: Terms, member: MemberService) -> Terms:
     """Usa o override do barbeiro quando existe; cada campo vale sozinho."""
     return Terms(
@@ -50,17 +43,11 @@ def terms_for(service: Terms, member: MemberService) -> Terms:
 
 
 def price_range(service: Terms, members: Iterable[MemberService]) -> PriceRange | None:
-    """Faixa mín–máx entre os barbeiros que fazem o serviço; None se nenhum faz."""
+    """Faixa mín–máx entre os barbeiros que fazem o serviço; None se nenhum faz.
+
+    `min_cents` é o "a partir de"; se for igual a `max_cents`, o preço é único.
+    """
     prices = [terms_for(service, member).price_cents for member in members if member.enabled]
     if not prices:
         return None
     return PriceRange(min_cents=min(prices), max_cents=max(prices))
-
-
-def pick_any_member(candidates: Sequence[Candidate]) -> UUID | None:
-    """O menos ocupado no dia; no empate, o menor id (mesma ordem do Postgres)."""
-    if not candidates:
-        return None
-    return min(
-        candidates, key=lambda candidate: (candidate.busy_count, candidate.member_id)
-    ).member_id
