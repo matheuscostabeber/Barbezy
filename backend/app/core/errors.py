@@ -23,11 +23,18 @@ HTTP_ERRORS: dict[int, tuple[str, str]] = {
 class ApiError(Exception):
     """Erro esperado, com código próprio. Ex.: ApiError(409, "INVALID_TRANSITION", "...")."""
 
-    def __init__(self, status_code: int, code: str, message: str) -> None:
+    def __init__(
+        self,
+        status_code: int,
+        code: str,
+        message: str,
+        headers: dict[str, str] | None = None,  # ex.: Retry-After no 429
+    ) -> None:
         super().__init__(message)
         self.status_code = status_code
         self.code = code
         self.message = message
+        self.headers = headers
 
 
 def not_found() -> ApiError:
@@ -41,7 +48,9 @@ def unauthenticated() -> ApiError:
 async def handle_api_error(request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, ApiError)
     return JSONResponse(
-        status_code=exc.status_code, content={"code": exc.code, "message": exc.message}
+        status_code=exc.status_code,
+        content={"code": exc.code, "message": exc.message},
+        headers=exc.headers,
     )
 
 
