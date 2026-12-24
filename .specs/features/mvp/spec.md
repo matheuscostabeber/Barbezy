@@ -132,6 +132,7 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 - Q16 Código de login quando o e-mail falha (revisão do plano, R4: cota do Resend esgotada): "Código sempre direto (Recomendado)" - criteria AUTH-15; AD-017
 - Q17 Conta nova pelo Google com e-mail que não é do Google (revisão do plano, R15): "Pedir código também na criação (Recomendado)" - criteria AUTH-12, AUTH-14
 - Q18 Slug antigo durante os 12 meses de redirecionamento (revisão do plano, R10): "Fica reservado 12 meses (Recomendado)" - criteria TEN-02
+- Q19 Momento em que o cliente informa o nome, já que a conta nasce no primeiro login por código (T21, 2026-12-24): "Na confirmação (Recomendado)" - criteria AGD-12
 
 ## User Stories
 
@@ -197,6 +198,7 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 9. **AGD-09** The system SHALL permitir apenas as transições `CONFIRMADO→CONCLUIDO|CANCELADO_CLIENTE|CANCELADO_BARBEARIA|NO_SHOW`.
 10. **AGD-10** IF uma transição fora da lista é solicitada THEN o sistema SHALL responder 409 e não alterar o agendamento.
 11. **AGD-11** IF a mesma requisição de criação chega duas vezes com o mesmo `Idempotency-Key` THEN o sistema SHALL devolver o mesmo agendamento sem criar outro.
+12. **AGD-12** IF o cliente confirma um agendamento e a conta dele ainda não tem nome THEN o sistema SHALL exigir o nome, guardá-lo na conta e só então criar o agendamento.
 
 **Independent Test**: Duas abas agendando o mesmo slot ao mesmo tempo → uma confirma, a outra recebe 409 com sugestões.
 
@@ -391,6 +393,7 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 | AGD-09 | P1: Agendamento | Tasks | Implementing |
 | AGD-10 | P1: Agendamento | Tasks | Pending |
 | AGD-11 | P1: Agendamento | Tasks | Pending |
+| AGD-12 | P1: Agendamento | Tasks | Pending |
 | CAN-01 | P1: Cancelamento | Tasks | Pending |
 | CAN-02 | P1: Cancelamento | Tasks | Pending |
 | CAN-03 | P1: Cancelamento | Tasks | Pending |

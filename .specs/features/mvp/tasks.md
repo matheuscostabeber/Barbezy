@@ -102,7 +102,7 @@ Uma slice por task (ou por grupo de tasks que só faz sentido junto), na ordem d
 - [ ] **S19** T30: página pública e prévia do link - TEN-09, AGD-04
 - [ ] **S20** T31: tabela de agendamento + exclusion constraint - AGD-05
 - [ ] **S21** T32: endpoint de slots com cache - AGD-01, AGD-02, SRV-03, NFR-02
-- [ ] **S22** T33: criar agendamento - AGD-03, AGD-05..07, AGD-11, SRV-04
+- [ ] **S22** T33: criar agendamento - AGD-03, AGD-05..07, AGD-11, AGD-12, SRV-04
 - [ ] **S23** T34: transições do agendamento - CAN-01..03, AGD-10, REL-04
 - [ ] **S24** T35: link assinado de cancelamento - CAN-08, CAN-09
 - [ ] **S25** T36: listagens de agenda - AUTH-10
@@ -447,7 +447,7 @@ T26 -> T30
 
 #### T25: Tabelas de catálogo
 **What**: Migration de `servico`, `servico_membro`, `faixa_jornada`, `bloqueio`, `convite`, `slug_antigo`, todas com RLS.
-**Where**: `backend/alembic/versions/0004_catalogo.py`
+**Where**: `backend/alembic/versions/0005_catalogo.py`
 **Depends on**: T8
 **Requirement**: AUTH-08
 **Quem escreve**: Claude (explicando)
@@ -553,11 +553,11 @@ T33 -> T36
 **What**: `POST /api/barbearias/{id}/agendamentos` com `Idempotency-Key`, barbeiro obrigatório e habilitado, preço congelado, 409 com 3 sugestões do mesmo barbeiro, outbox.
 **Where**: `backend/app/modules/agenda/criar.py`
 **Depends on**: T32, T14, T12
-**Requirement**: AGD-03, AGD-05, AGD-06, AGD-07, AGD-11, SRV-04
+**Requirement**: AGD-03, AGD-05, AGD-06, AGD-07, AGD-11, AGD-12, SRV-04
 **Quem escreve**: Claude (explicando)
 **Você aprende**: transações, tratar erro do banco (23P01) e transformar em resposta HTTP.
 **Done when**:
-- [ ] Cria `CONFIRMADO` "pagar no local"; conflito → 409 + 3 sugestões; mesma chave → mesmo agendamento; sem barbeiro → 422; barbeiro desabilitado → recusado
+- [ ] Cria `CONFIRMADO` "pagar no local"; conflito → 409 + 3 sugestões; mesma chave → mesmo agendamento; sem barbeiro → 422; barbeiro desabilitado → recusado; conta sem nome → 422 até mandar o nome, que fica salvo na conta (AGD-12)
 **Tests**: integration
 **Gate**: full
 
@@ -832,7 +832,7 @@ T49 -> T54
 **Gate**: full
 
 #### T51: Fluxo de agendamento
-**What**: Serviço → barbeiro (com o preço de cada um) → data/horário → login preservando a seleção → confirmação com o preço final; 409 mostra sugestões.
+**What**: Serviço → barbeiro (com o preço de cada um) → data/horário → login preservando a seleção → confirmação com o preço final, pedindo o nome quando a conta ainda não tem (AGD-12); 409 mostra sugestões.
 **Where**: `frontend/src/features/agendar/FluxoAgendamento.tsx`
 **Depends on**: T50, T33
 **Requirement**: AGD-04, AGD-06, AGD-08
