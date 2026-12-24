@@ -62,8 +62,8 @@ As histórias da fase 2 (pagamento online, planos, WhatsApp, app mobile e relat�
 | N11 | E-mail ou telefone de cliente em log | NFR-08 |
 | N12 | Dados pessoais de conta excluída continuarem no sistema | LGPD-01 |
 | N13 | Perder a agenda sem backup restaurável | NFR-03, NFR-04 |
-| N14 | Link divulgado da barbearia quebrar ao trocar o slug | TEN-03 |
-| N15 | Alguém tomar a conta de outro pelo login com Google, usando um e-mail que não é mais dele | AUTH-12, AUTH-14 |
+| N14 | Link divulgado da barbearia quebrar ao trocar o slug, ou passar a abrir outra barbearia | TEN-02, TEN-03 |
+| N15 | Alguém tomar a conta de outro pelo login com Google, usando um e-mail que não é mais dele, ou criar antes a conta do dono real | AUTH-12, AUTH-14 |
 
 ---
 
@@ -127,6 +127,10 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 - Q12 Login com Google num e-mail que não é do Google (`email_verified` só é confiável para `@gmail.com` ou com `hd`): "Vincular só se confiável (Recomendado)" - criteria AUTH-12, AUTH-14; Must never N15
 - Q13 Limite do plano grátis do Resend (100 e-mails/dia, 3.000/mês): "Grátis no início, plano pago ao crescer (Recomendado)" - AD-016; criteria NOT-05
 - Q14 Histórias da fase 2 dentro da spec do MVP (41 requisitos que nenhuma task do MVP entrega): "Mover para uma spec da fase 2 (Recomendado)" - Out of Scope
+- Q15 Lembretes de 24 h e 2 h (revisão do plano, R5–R7: tarefas adiadas no Redis se perdem, remarcação fica sem lembrete, agendamento com menos de 24 h recebe o de 24 h na hora): "Rotina que lê o banco (Recomendado)" - criteria NOT-02
+- Q16 Código de login quando o e-mail falha (revisão do plano, R4: cota do Resend esgotada): "Código sempre direto (Recomendado)" - criteria AUTH-15; AD-017
+- Q17 Conta nova pelo Google com e-mail que não é do Google (revisão do plano, R15): "Pedir código também na criação (Recomendado)" - criteria AUTH-12, AUTH-14
+- Q18 Slug antigo durante os 12 meses de redirecionamento (revisão do plano, R10): "Fica reservado 12 meses (Recomendado)" - criteria TEN-02
 
 ## User Stories
 
@@ -139,7 +143,7 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 **Acceptance Criteria**:
 
 1. **TEN-01** WHEN o dono conclui o onboarding (conta → 2FA → nome, slug, endereço, fuso e logo → primeiro serviço → jornada própria) THEN o sistema SHALL criar a barbearia com página pública ativa em `/{slug}`.
-2. **TEN-02** IF o slug informado já existe, é reservado ou não casa `^[a-z0-9-]{3,40}$` THEN o sistema SHALL rejeitar com a mensagem "Endereço indisponível" sem criar a barbearia.
+2. **TEN-02** IF o slug informado já existe, é reservado, ainda redireciona para outra barbearia (slug antigo dentro dos 12 meses da TEN-03) ou não casa `^[a-z0-9-]{3,40}$` THEN o sistema SHALL rejeitar com a mensagem "Endereço indisponível" sem criar a barbearia.
 3. **TEN-03** WHEN o dono altera o slug THEN o sistema SHALL responder 301 do slug antigo para o novo por 12 meses.
 4. **TEN-04** IF o dono tenta alterar o slug menos de 30 dias após a última alteração THEN o sistema SHALL rejeitar a alteração.
 5. **TEN-05** WHEN o dono envia convite a um e-mail THEN o sistema SHALL enviar link de convite válido por 7 dias.
@@ -238,9 +242,10 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 9. **AUTH-09** IF um usuário acessa recurso de outra barbearia THEN o sistema SHALL responder 404.
 10. **AUTH-10** WHILE o usuário é barbeiro o sistema SHALL negar acesso ao faturamento da casa, a dados de outros barbeiros e às configurações.
 11. **AUTH-11** The admin da plataforma SHALL ter acesso negado a dados pessoais de clientes.
-12. **AUTH-12** WHEN o usuário entra com Google THEN o sistema SHALL identificar a conta pelo `sub` do Google, vincular a identidade à conta com o mesmo e-mail quando o e-mail termina em `@gmail.com` ou o token traz `hd`, e criar uma conta nova quando não existir conta com esse e-mail.
+12. **AUTH-12** WHEN o usuário entra com Google THEN o sistema SHALL identificar a conta pelo `sub` do Google e, quando o e-mail termina em `@gmail.com` ou o token traz `hd`, vincular a identidade à conta com o mesmo e-mail ou criar uma conta nova quando não existir conta com esse e-mail.
 13. **AUTH-13** WHEN o dono ou barbeiro entra com e-mail e senha corretos THEN o sistema SHALL autenticá-lo comparando com o hash argon2id armazenado.
-14. **AUTH-14** IF o e-mail do login com Google já pertence a uma conta e não termina em `@gmail.com` nem traz `hd` THEN o sistema SHALL exigir o código OTP enviado a esse e-mail antes de vincular a identidade Google à conta.
+14. **AUTH-14** IF o e-mail do login com Google não termina em `@gmail.com` nem traz `hd` THEN o sistema SHALL exigir o código OTP enviado a esse e-mail antes de vincular a identidade Google a uma conta existente ou de criar uma conta nova com ele.
+15. **AUTH-15** IF o envio do código de login falha (cota do provedor esgotada ou provedor fora do ar) THEN o sistema SHALL responder na hora com "Não conseguimos enviar o código agora, tente em alguns minutos" e registrar o erro no Sentry.
 
 **Independent Test**: Dono da barbearia A tenta GET de agendamento da barbearia B → 404; consulta direta no banco com o role da aplicação e `barbearia_id` de A não retorna linhas de B.
 
@@ -408,6 +413,7 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 | AUTH-12 | P1: Autenticação | Tasks | Pending |
 | AUTH-13 | P1: Autenticação | Tasks | Pending |
 | AUTH-14 | P1: Autenticação | Tasks | Pending |
+| AUTH-15 | P1: Autenticação | Tasks | Pending |
 | NOT-01 | P1: Notificações | Tasks | Pending |
 | NOT-02 | P1: Notificações | Tasks | Pending |
 | NOT-03 | P1: Notificações | Tasks | Pending |

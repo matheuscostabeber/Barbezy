@@ -106,7 +106,7 @@ Uma slice por task (ou por grupo de tasks que só faz sentido junto), na ordem d
 - [ ] **S24** T35: link assinado de cancelamento - CAN-08, CAN-09
 - [ ] **S25** T36: listagens de agenda - AUTH-10
 - [ ] **S26** T37, T38: outbox, worker e relay - NOT-05
-- [ ] **S27** T39: adapter de e-mail e templates - NOT-07
+- [ ] **S27** T39: adapter de e-mail e templates - NOT-07, AUTH-15
 - [ ] **S28** T40: jobs de confirmação, cancelamento e lembretes - NOT-01..03, NOT-05
 - [ ] **S29** T41: opt-out de lembretes - NOT-04
 - [ ] **S30** T42: audit log - LGPD-05
@@ -412,14 +412,14 @@ T21 -> T24
 **Gate**: full
 
 #### T23: Login com Google
-**What**: Fluxo OIDC com Authlib; acha a conta pelo `sub`, vincula por e-mail só quando é `@gmail.com` ou traz `hd`, pede OTP antes de vincular nos outros casos, ou cria conta.
+**What**: Fluxo OIDC com Authlib; acha a conta pelo `sub`; com e-mail `@gmail.com` ou `hd`, vincula por e-mail ou cria conta; nos outros casos, pede OTP antes de vincular ou criar.
 **Where**: `backend/app/modules/auth/google.py`
 **Depends on**: T21
 **Requirement**: AUTH-12, AUTH-14
 **Quem escreve**: Claude (explicando)
 **Você aprende**: OAuth em linguagem simples (redirect, code, token), por que só e-mail verificado.
 **Done when**:
-- [ ] Com o Google simulado: conta `@gmail.com` existente vinculada; conta de outro provedor só vinculada após OTP; conta nova criada; e-mail não verificado recusado
+- [ ] Com o Google simulado: conta `@gmail.com` existente vinculada; conta nova `@gmail.com` criada; e-mail de outro provedor só vinculado ou criado após OTP; e-mail não verificado recusado
 **Tests**: integration
 **Gate**: full
 
@@ -628,10 +628,10 @@ T39 -> T40
 **Gate**: full
 
 #### T39: Adapter de e-mail e templates
-**What**: Envio via SDK Resend (Mailpit local) e templates de OTP, convite, confirmação, lembrete, cancelamento/remarcação e exportação. O e-mail do OTP sai do envio SMTP direto da T20 e passa para o worker (AD-004).
+**What**: Envio via SDK Resend (Mailpit local) e templates de OTP, convite, confirmação, lembrete, cancelamento/remarcação e exportação. O código de login troca o SMTP da T20 pelo Resend e continua saindo direto da rota, com 503 `EMAIL_UNAVAILABLE` quando o envio falha (AD-017, AUTH-15).
 **Where**: `backend/app/modules/notificacoes/email.py`
 **Depends on**: T3
-**Requirement**: NOT-07
+**Requirement**: NOT-07, AUTH-15
 **Quem escreve**: Claude (explicando)
 **Você aprende**: templates, integração com API externa, tratar erro do provedor.
 **Done when**:

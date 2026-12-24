@@ -130,6 +130,14 @@
 - **Date**: 2026-12-23
 - **Status**: active
 
+### AD-017
+- **Decision**: O código de login (OTP) sai direto da rota, sem outbox nem worker: exceção permanente ao AD-004, só para ele. Se o envio falha, o cliente vê na hora "Não conseguimos enviar o código agora, tente em alguns minutos" (503 `EMAIL_UNAVAILABLE`) e o Sentry registra (AUTH-15).
+- **Reason**: Revisão do plano (R4): com a cota do Resend esgotada (AD-016), um código na fila nunca chegaria e o cliente não saberia por quê. Resposta do usuário em 2026-12-23: "Código sempre direto (Recomendado)". Substitui o "provisório" da T20.
+- **Trade-off**: O `otp/request` depende do provedor de e-mail estar no ar na hora; em troca, o cliente sabe na hora quando o código não vai chegar.
+- **Scope**: auth (T20, T39)
+- **Date**: 2026-12-23
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: `.specs/features/mvp`
