@@ -38,6 +38,8 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 | Múltiplos serviços por agendamento | Combos são serviços próprios (D5) |
 | SMS | Custo alto e entrega pior (D7) |
 | App white-label por barbearia | Plano enterprise futuro |
+| Outros idiomas e moedas (tradução, câmbio) | O MVP é só pt-BR e BRL; o mercado inicial é o Brasil (Answers Q2) |
+| Calendário automático de feriados | Feriados municipais variam; o dono bloqueia os dias com bloqueios avulsos (Answers Q7) |
 
 ---
 
@@ -45,18 +47,10 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
-| Fuso horário | Cada barbearia tem fuso IANA (padrão `America/Sao_Paulo`); horários em UTC no banco, exibidos no fuso da barbearia | Brasil tem 4 fusos; UTC evita bugs de horário de verão | n |
-| Idioma e moeda | pt-BR e BRL apenas | Mercado inicial é Brasil | n |
-| Múltiplas unidades | Cada unidade é uma barbearia (tenant) separada; dono alterna por seletor | Reaproveita o modelo multi-tenant | n |
-| Onboarding da barbearia | Dono cria conta → 2FA → nome, slug, endereço, fuso, logo → primeiro serviço → jornada própria | Caminho mais curto até a página pública | n |
-| Slug | 3–40 chars `[a-z0-9-]`, único global, lista de reservados (`painel`, `api`, `admin`, `entrar`, `conta`, `assets`, …); alterável 1x a cada 30 dias com redirect 301 do antigo | Links divulgados no Instagram não podem quebrar | n |
-| Escopo do admin da plataforma | Listar/buscar barbearias, suspender/reativar por abuso, ver audit log; sem dados pessoais de clientes além de contagens | Menor privilégio (D7) | n |
-| Feriados | Bloqueios avulsos criados pelo dono; sem calendário automático | Feriados municipais variam | n |
 | Forma de pagamento no MVP | Todo agendamento é "pagar no local"; a página não mostra opção online | Stripe adiado para a fase 2 | y |
 | Limites por plano no MVP | Nenhum: barbeiros e agendamentos ilimitados para toda barbearia; sem selo de plano na página | Planos adiados para a fase 2 | y |
 | Login do cliente no MVP | Código por e-mail ou Google; sem WhatsApp e sem Sign in with Apple | WhatsApp e app adiados | y |
 | Falta recorrente no MVP | `NO_SHOW` só fica registrado; nenhuma restrição ao cliente | A restrição exige pagamento online | y |
-| Cancelamento após o início | Recusado (409); depois do início o barbeiro marca concluído ou no-show | Mantém o link assinado coerente com a expiração no início | n |
 | Sessão de login | Sessão guardada no banco + cookie httpOnly, `Secure`, `SameSite=Lax`, validade 30 dias | Site e API no mesmo domínio; mais simples que JWT (D7) | y |
 | Infra | 1 VPS Hostinger (Brasil) com Docker Compose: Caddy, site, API, worker, Redis, PostgreSQL; DNS na Cloudflare | Decisão do usuário em 2026-11-26 (D15) | y |
 | Backup | `pg_dump` diário enviado para Backblaze B2 ou Cloudflare R2; restauração testada todo mês | Banco na VPS exige backup fora dela (D15) | y |
@@ -68,6 +62,20 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 
 ---
 
+## Answers
+
+Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
+
+- Q1 Fuso horário (cada barbearia com fuso IANA, padrão `America/Sao_Paulo`; horários em UTC no banco, exibidos no fuso da barbearia): "Confirmo (Recomendado)" - criteria AGD-01, REL-01, Edge Cases (troca de dia no fuso)
+- Q2 Idioma e moeda (só pt-BR e BRL): "Só pt-BR e BRL (Recomendado)" - Out of Scope
+- Q3 Múltiplas unidades (cada unidade é uma barbearia separada; o dono alterna por seletor no painel): "Confirmo (Recomendado)" - criteria TEN-10
+- Q4 Onboarding (conta → 2FA → nome, slug, endereço, fuso e logo → primeiro serviço → jornada própria → página no ar): "Confirmo (Recomendado)" - criteria TEN-01
+- Q5 Slug (3 a 40 caracteres a-z, 0-9 e hífen; único; sem palavras reservadas; troca 1 vez a cada 30 dias com o link antigo redirecionando): "Confirmo (Recomendado)" - criteria TEN-02, TEN-03, TEN-04
+- Q6 Admin da plataforma (listar e buscar barbearias, suspender ou reativar por abuso, ver o registro de auditoria; sem dados pessoais de clientes, só contagens): "Confirmo (Recomendado)" - criteria ADM-01, ADM-02, ADM-03, AUTH-11
+- Q7 Feriados (bloqueios avulsos criados pelo dono; sem calendário automático): "Confirmo (Recomendado)" - criteria AGD-01, Edge Cases (bloqueio sobre agendamentos), Out of Scope
+- Q8 Cancelamento após o início (cliente recebe 409; o barbeiro marca concluído ou no-show): "Confirmo (Recomendado)" - criteria CAN-02, CAN-09
+- Q9 Efeito da suspensão (página pública mostra "Barbearia indisponível" e recusa novos agendamentos; agendamentos já marcados continuam; dono e barbeiros seguem no painel; reativar volta ao normal): "Página fora, painel aberto (Recomendado)" - criteria ADM-02
+
 ## User Stories
 
 ### P1: Cadastro e configuração da barbearia ⭐ MVP
@@ -78,7 +86,7 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 
 **Acceptance Criteria**:
 
-1. WHEN o dono conclui o onboarding THEN o sistema SHALL criar a barbearia com página pública ativa em `/{slug}`.
+1. WHEN o dono conclui o onboarding (conta → 2FA → nome, slug, endereço, fuso e logo → primeiro serviço → jornada própria) THEN o sistema SHALL criar a barbearia com página pública ativa em `/{slug}`.
 2. IF o slug informado já existe, é reservado ou não casa `^[a-z0-9-]{3,40}$` THEN o sistema SHALL rejeitar com a mensagem "Endereço indisponível" sem criar a barbearia.
 3. WHEN o dono altera o slug THEN o sistema SHALL responder 301 do slug antigo para o novo por 12 meses.
 4. IF o dono tenta alterar o slug menos de 30 dias após a última alteração THEN o sistema SHALL rejeitar a alteração.
@@ -87,6 +95,7 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 7. WHEN o dono salva a jornada semanal de um barbeiro THEN o sistema SHALL rejeitar faixas sobrepostas.
 8. WHEN o dono personaliza logo, capa e cor de destaque THEN a página pública SHALL exibi-los no próximo carregamento.
 9. WHEN a URL `/{slug}` é requisitada THEN o sistema SHALL devolver HTML com `og:title` igual ao nome da barbearia e `og:image` igual à capa, ou ao logo quando não há capa.
+10. WHILE o usuário é membro de mais de uma barbearia o painel SHALL oferecer um seletor para alternar entre elas, cada uma com equipe, serviços e agenda próprios.
 
 **Independent Test**: Criar barbearia, convidar barbeiro, cadastrar jornada e serviço, abrir `/{slug}` e ver o serviço listado; colar o link no WhatsApp e ver nome e imagem.
 
@@ -238,6 +247,22 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 6. The system SHALL não coletar CPF, data de nascimento ou endereço do cliente.
 
 **Independent Test**: Cliente com 1 agendamento passado e 1 futuro exclui a conta → futuro cancelado, passado aparece como "Cliente removido", e-mail sem PII após o job de anonimização.
+
+---
+
+### P1: Admin da plataforma ⭐ MVP
+
+**User Story**: As a admin da plataforma, I want encontrar e suspender barbearias que abusam do serviço so that a plataforma continue confiável, sem eu acessar dados pessoais de clientes.
+
+**Why P1**: Sem um jeito de suspender, um caso de abuso exige mexer direto no banco de produção.
+
+**Acceptance Criteria**:
+
+1. WHEN o admin lista ou busca barbearias por nome ou slug THEN o sistema SHALL mostrar nome, slug, situação (ativa ou suspensa), data de criação e contagens de membros e agendamentos, sem dados pessoais de clientes.
+2. WHILE uma barbearia está suspensa o sistema SHALL mostrar "Barbearia indisponível" em `/{slug}` e recusar novos agendamentos, mantendo os agendamentos já marcados e o acesso de dono e barbeiros ao painel; WHEN o admin reativa a barbearia THEN a página pública SHALL voltar a aceitar agendamentos.
+3. WHEN o admin abre o registro de auditoria THEN o sistema SHALL listar as entradas do audit log (LGPD-05) e as suspensões e reativações, com autor e data.
+
+**Independent Test**: Admin busca uma barbearia pelo slug, suspende, confere o efeito, reativa e vê as duas ações no registro de auditoria.
 
 ---
 
@@ -394,6 +419,7 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 | TEN-07 | P1: Cadastro | Tasks | Implementing |
 | TEN-08 | P1: Cadastro | Tasks | Pending |
 | TEN-09 | P1: Cadastro | Tasks | Pending |
+| TEN-10 | P1: Cadastro | Tasks | Pending |
 | SRV-01 | P1: Serviços | Tasks | Implementing |
 | SRV-02 | P1: Serviços | Tasks | Implementing |
 | SRV-03 | P1: Serviços | Tasks | Pending |
@@ -452,6 +478,9 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 | LGPD-04 | P1: Privacidade | Tasks | Pending |
 | LGPD-05 | P1: Privacidade | Tasks | Pending |
 | LGPD-06 | P1: Privacidade | Tasks | Pending |
+| ADM-01 | P1: Admin da plataforma | Tasks | Pending |
+| ADM-02 | P1: Admin da plataforma | Tasks | Pending |
+| ADM-03 | P1: Admin da plataforma | Tasks | Pending |
 | NFR-01 | P1: Operação | Tasks | Pending |
 | NFR-02 | P1: Operação | Tasks | Pending |
 | NFR-03 | P1: Operação | Tasks | Pending |
