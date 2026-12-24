@@ -141,10 +141,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/mvp`
-- **Phase / Task**: Fase 1 concluída quando o PR #14 (T9, CI) for mesclado. T3–T8, T67 e T68 já na `develop`; formato único de erro no PR #13.
-- **Completed**: T3, T4, T5, T6, T7, T8, T9, T67, T68 (T9 ainda sem merge)
+- **Phase / Task**: migração do plano do MVP para o formato novo da skill `tlc-spec-driven`, na branch `docs/migrar-plano-mvp` (ainda sem PR). Feitos: suposições Q1–Q18 respondidas, IDs em todos os critérios, Must never N1–N15, External behavior, Slices S1–S54, revisão a frio do design (R1–R18 resolvidos em `review.md`). `validate_spec` e `validate_tasks` passam.
+- **Completed**: T3–T20 e T67/T68 na `develop` (T19 = PR #25, T20 = PR #26)
 - **In-progress** (file:line): none
-- **Next step**: Fase 2 (regras puras), começando pela T12. Todo PR roda o CI (`.github/workflows/ci.yml`); o passo do `gen-api` entra na T48.
+- **Next step**: fazer o ID do requisito aparecer na saída do pytest, que o `check_proofs.py` exige (ex.: `AUTH-02` no nome do teste). Proposta: um marcador `@pytest.mark.req("AUTH-02")` tratado num hook do `backend/tests/conftest.py`, que põe o ID no nome exibido, em vez de renomear todos os testes. Depois: aprovação da spec e das tasks pelo usuário (linhas `**Approved**:` com as palavras dele), push e PR para a `develop`, e então a T21 (Sessões).
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: uma por task a partir da `develop`; PR para a `develop` (regras no `CLAUDE.md`)
