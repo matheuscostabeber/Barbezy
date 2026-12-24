@@ -144,7 +144,7 @@
 - **Phase / Task**: migração do plano do MVP para o formato novo da skill `tlc-spec-driven`, na branch `docs/migrar-plano-mvp` (ainda sem PR). Feitos: suposições Q1–Q18 respondidas, IDs em todos os critérios, Must never N1–N15, External behavior, Slices S1–S54, revisão a frio do design (R1–R18 resolvidos em `review.md`). `validate_spec` e `validate_tasks` passam.
 - **Completed**: T3–T20 e T67/T68 na `develop` (T19 = PR #25, T20 = PR #26)
 - **In-progress** (file:line): none
-- **Next step**: fazer o ID do requisito aparecer na saída do pytest, que o `check_proofs.py` exige (ex.: `AUTH-02` no nome do teste). Proposta: um marcador `@pytest.mark.req("AUTH-02")` tratado num hook do `backend/tests/conftest.py`, que põe o ID no nome exibido, em vez de renomear todos os testes. Depois: aprovação da spec e das tasks pelo usuário (linhas `**Approved**:` com as palavras dele), push e PR para a `develop`, e então a T21 (Sessões).
+- **Next step**: aprovação da spec e das tasks migradas pelo usuário (linhas `**Approved**:` com as palavras dele), push e PR para a `develop`, e então a T21 (Sessões). Feito em 2026-12-24: marcador `@pytest.mark.req` (`backend/tests/req_marker.py`, carregado pelo `addopts`) e os testes existentes marcados; todo requisito "Implementing" aparece num teste que passa, menos o AUTH-06, que a T21 prova. Neste computador a skill `tlc-spec-driven` é a 4.1.0, cujo `check_proofs.py` só roda as provas `C1`–`C3` da `## Checks`; ele não confere os IDs na saída. A cobertura por ID é conferida comparando a saída do `pytest -v` com a rastreabilidade da spec.
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: uma por task a partir da `develop`; PR para a `develop` (regras no `CLAUDE.md`)

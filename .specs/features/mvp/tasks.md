@@ -1100,7 +1100,7 @@ T65
 
 ## Checks
 
-Cada critério é provado por um teste com o ID no nome (`Run unit`, `Run int` e, a partir da T49, `Run e2e`). Aqui fica só o que teste nenhum prova.
+Cada critério é provado por um teste marcado com `@pytest.mark.req("<ID>")` (plugin `backend/tests/req_marker.py`), que põe o ID na linha do `pytest -v` antes do resultado: `...::test_sixth_attempt_within_15_minutes_returns_429 AUTH-02 PASSED` (`Run unit`, `Run int` e, a partir da T49, `Run e2e`). Toda task que implementa um critério marca o teste que o prova. Aqui fica só o que teste nenhum prova.
 
 **C1** - 20 requisições simultâneas no mesmo slot: exatamente 1 sucesso e 19 × 409 (NFR-01)
 Proof: `k6 run load/contention.js`
