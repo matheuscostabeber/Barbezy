@@ -94,12 +94,16 @@ def get_rate_limiter(request: Request) -> RateLimiter:
 RateLimiterDep = Annotated[RateLimiter, Depends(get_rate_limiter)]
 
 
-async def limit_by_ip(request: Request, limiter: RateLimiterDep) -> None:
-    """Dependência das rotas de login e OTP: limita as tentativas por IP de origem.
+def client_ip(request: Request) -> str:
+    """IP de origem da requisição.
 
     Atrás do Caddy, `request.client.host` só é o IP do cliente se o uvicorn rodar com
     `--proxy-headers` e `--forwarded-allow-ips` (Fase 10). Ler o X-Forwarded-For aqui à mão
     deixaria qualquer um inventar um IP novo a cada tentativa.
     """
-    ip = request.client.host if request.client else "unknown"
-    await limiter.hit("ip", ip)
+    return request.client.host if request.client else "unknown"
+
+
+async def limit_by_ip(request: Request, limiter: RateLimiterDep) -> None:
+    """Dependência das rotas de login e OTP: limita as tentativas por IP de origem."""
+    await limiter.hit("ip", client_ip(request))
