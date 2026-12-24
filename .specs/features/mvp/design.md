@@ -248,7 +248,7 @@ Todas as tabelas de tenant têm `barbershop_id` + policy RLS `USING (barbershop_
 
 ```python
 # Identidade (global, sem RLS de tenant)
-class User:         id: UUID; name: str; email: str | None; password_hash: str | None; totp_secret_enc: str | None
+class User:         id: UUID; name: str | None; email: str | None; password_hash: str | None; totp_secret_enc: str | None
                     reminders_opt_out: bool; anonymized_at: datetime | None; created_at: datetime
                     is_platform_admin: bool = False                                   # migration na T24
 class Identity:     id: UUID; user_id: UUID; provider: Literal["google"]; sub: str            # unique(provider, sub)

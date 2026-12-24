@@ -2,6 +2,7 @@
 
 Cadeia de dependências de uma rota de barbearia:
     db_session -> tenant_session -> current_member
+    db_session -> current_session -> current_user_id -> current_member
 Uma transação por requisição, como app_user, com a barbearia do caminho no contexto da RLS.
 """
 
@@ -15,6 +16,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.errors import not_found, unauthenticated
+from app.core.sessions import SESSION_COOKIE, CurrentSession, find_session
 
 
 @dataclass(frozen=True)
@@ -50,9 +52,29 @@ async def tenant_session(barbershop_id: UUID, session: DbSession) -> AsyncSessio
     return session
 
 
-async def current_user_id() -> UUID:
-    """Usuário logado. A T20 troca isto pela sessão do cookie; até lá, ninguém está logado."""
-    raise unauthenticated()
+async def session_token(request: Request) -> str:
+    """Token do cookie. Sem cookie, 401 antes de abrir transação no banco."""
+    token = request.cookies.get(SESSION_COOKIE)
+    if not token:
+        raise unauthenticated()
+    return token
+
+
+async def current_session(
+    token: Annotated[str, Depends(session_token)], session: DbSession
+) -> CurrentSession:
+    """Sessão do cookie. 401 com token desconhecido, revogado ou vencido."""
+    found = await find_session(session, token)
+    if found is None:
+        raise unauthenticated()
+    return found
+
+
+async def current_user_id(
+    current: Annotated[CurrentSession, Depends(current_session)],
+) -> UUID:
+    """Usuário logado. Rotas de barbearia chegam aqui por current_member."""
+    return current.user_id
 
 
 async def current_member(
