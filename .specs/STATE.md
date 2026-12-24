@@ -141,10 +141,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/mvp`
-- **Phase / Task**: migração do plano do MVP para o formato novo da skill `tlc-spec-driven`, na branch `docs/migrar-plano-mvp` (ainda sem PR). Feitos: suposições Q1–Q18 respondidas, IDs em todos os critérios, Must never N1–N15, External behavior, Slices S1–S54, revisão a frio do design (R1–R18 resolvidos em `review.md`). `validate_spec` e `validate_tasks` passam.
-- **Completed**: T3–T20 e T67/T68 na `develop` (T19 = PR #25, T20 = PR #26)
+- **Phase / Task**: Execute do MVP, task a task
+- **Completed**: T3–T21 e T67/T68 na `develop` (T19 = PR #25, T20 = PR #26, migração do plano = PR #27); T21 na branch `feat/t21-sessoes`
 - **In-progress** (file:line): none
-- **Next step**: T21 (Sessões), depois do merge do PR da migração. Spec e tasks migradas aprovadas em 2026-12-24 (user: "eu aprovo, pode fazer o push e abrir o PR"). Marcador `@pytest.mark.req` em `backend/tests/req_marker.py`; toda task marca o teste que prova cada critério. Neste computador a skill `tlc-spec-driven` é a 4.1.0, cujo `check_proofs.py` não confere os IDs na saída; a cobertura por ID é conferida comparando a saída do `pytest -v` com a rastreabilidade da spec.
+- **Next step**: T22 (Login com senha + TOTP do dono), depois do merge do PR da T21. Marcador `@pytest.mark.req` em `backend/tests/req_marker.py`; toda task marca o teste que prova cada critério. Skill `tlc-spec-driven` 5.1.0 neste computador desde 2026-12-24.
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: uma por task a partir da `develop`; PR para a `develop` (regras no `CLAUDE.md`)

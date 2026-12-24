@@ -1,16 +1,18 @@
 """Login do cliente por código enviado por e-mail (AUTH-01, AUTH-03).
 
 POST /api/auth/otp/request {email}        → 202 e um código de 6 dígitos no e-mail
-POST /api/auth/otp/verify  {email, code}  → 204 se o código vale; 400 INVALID_CODE se não
+POST /api/auth/otp/verify  {email, code}  → 204 e o cookie de sessão se o código vale;
+                                            400 INVALID_CODE se não
 
 O código vale 10 minutos e uma vez só; só o último código pedido para o e-mail vale.
-A T21 faz o verify criar a conta e a sessão (cookie).
+O primeiro login cria a conta; todo login termina em finish_login (AUTH-06).
 """
 
 import hashlib
 import hmac
 import secrets
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
@@ -20,6 +22,7 @@ from sqlalchemy import text
 from app.core.email import EmailMessage, EmailSenderDep
 from app.core.rate_limit import RateLimiterDep, client_ip, limit_by_ip
 from app.core.tenancy import DbSession
+from app.modules.auth.sessions import finish_login
 
 CODE_TTL_MINUTES = 10
 # Erros seguidos que matam o código. O rate limit (5 tentativas em 15 min) já barra antes;
@@ -115,7 +118,11 @@ async def request_code(
 
 @router.post("/verify", status_code=204, dependencies=[Depends(limit_by_ip)])
 async def verify_code(
-    body: OtpVerify, session: DbSession, limiter: RateLimiterDep, key: SecretKey
+    body: OtpVerify,
+    request: Request,
+    session: DbSession,
+    limiter: RateLimiterDep,
+    key: SecretKey,
 ) -> Response:
     email = normalize_email(body.email)
     await limiter.hit("identifier", email)
@@ -145,4 +152,18 @@ async def verify_code(
         return invalid_code()
 
     await session.execute(text("UPDATE otps SET used_at = now() WHERE id = :id"), {"id": otp.id})
-    return Response(status_code=204)
+
+    # Primeiro login cria a conta só com o e-mail; o nome vem na confirmação (AGD-12).
+    # ON CONFLICT: dois logins ao mesmo tempo não criam duas contas para o mesmo e-mail.
+    await session.execute(
+        text("INSERT INTO users (email) VALUES (:email) ON CONFLICT ((lower(email))) DO NOTHING"),
+        {"email": email},
+    )
+    user_id = (
+        await session.execute(
+            text("SELECT id FROM users WHERE lower(email) = :email"), {"email": email}
+        )
+    ).scalar_one()
+    response = Response(status_code=204)
+    await finish_login(session, request, response, UUID(str(user_id)))
+    return response
