@@ -3,6 +3,7 @@
 **Spec**: `.specs/features/mvp/spec.md` · **Context**: `.specs/features/mvp/context.md`
 **Status**: Draft (revisão de 2026-11-26: FastAPI + React/Vite, dev solo, VPS Hostinger)
 **System design visual**: FigCraft, página "System design" (atualizada em 2026-11-29)
+**Reviewed**: dispatched
 
 ---
 
@@ -171,13 +172,16 @@ Repositório vazio (greenfield). Reuso vem de bibliotecas:
 - **Purpose**: OTP por e-mail, senha, Google, TOTP, sessões.
 - **Interfaces**:
   - `POST /api/auth/otp/request {email}` → 202
-  - `POST /api/auth/otp/verify {email, codigo}` → 204 + cookie de sessão
+  - `POST /api/auth/otp/verify {email, code}` → 204 + cookie de sessão (a T20 entrega só a validação; a T21 cria a conta e a sessão)
   - `POST /api/auth/senha/login {email, senha}` → 204 + cookie | `{precisaTotp: true}` | `{precisaConfigurarTotp: true}`
   - `POST /api/auth/totp/setup` → `{otpauthUri}` · `POST /api/auth/totp/verify {codigo}`
   - `GET /api/auth/google/login` → redirect · `GET /api/auth/google/callback` → cookie + redirect
   - `POST /api/auth/logout` · `GET /api/me/sessoes` · `DELETE /api/me/sessoes/{id}`
 - **Sessão**: token aleatório de 32 bytes no cookie `session`; no banco (`sessions.token_hash`) fica só o SHA-256 dele. Dependência `current_user_id` busca a sessão pelo hash, confere `expires_at` e `revoked_at`.
 - **Rate limit**: janela deslizante no Redis por identificador e por IP (`core/rate_limit.py`).
+- **Fim de login único**: senha, OTP e Google terminam em `finish_login(user)`. Se o usuário é dono em alguma barbearia, `finish_login` não cria sessão: devolve `{precisaTotp}` ou `{precisaConfigurarTotp}` com um token de login pendente (5 min, uso único), e a sessão só nasce em `POST /api/auth/totp/verify`. Nenhum outro código cria sessão.
+- **Google**: o ID token vale só com assinatura do Google, `aud` = client ID, `iss` ∈ {`accounts.google.com`, `https://accounts.google.com`} e `exp` no futuro (o `iss` é conferido à mão; `verify_oauth2_token` não confere). A conta é achada por `identities(provider='google', sub)`. Sem identidade, vincula à conta de mesmo e-mail só quando o e-mail termina em `@gmail.com` ou o token traz `hd`; nos outros casos envia OTP ao e-mail e vincula depois do `otp/verify` (AUTH-14). Sem conta com o e-mail, cria uma.
+- **Seletor de barbearias**: `GET /api/me/barbershops` → barbearias em que o usuário é membro ativo, com os papéis (TEN-10).
 
 ### Catálogo (`backend/app/modules/catalog`)
 - **Purpose**: Barbearia, slug, identidade visual, equipe, convites, jornadas, bloqueios, serviços e overrides.
@@ -212,8 +216,15 @@ Repositório vazio (greenfield). Reuso vem de bibliotecas:
 ### Privacidade (`backend/app/modules/privacidade`)
 - **Interfaces**: `POST /api/me/exclusao` (exige OTP), `POST /api/me/exportacao`; crons `lgpd_anonimizar` e `lgpd_retencao`; `registrar_auditoria(acao, alvo, autor, antes, depois)`.
 
+### Admin da plataforma (`backend/app/modules/admin`)
+- **Quem é admin**: `users.is_platform_admin` (booleano, padrão falso), ligado só por SQL direto no banco; não há tela nem rota que o altere. A dependência `exige_admin` (T24) confere a coluna; quem não é admin recebe 404.
+- **Interfaces**: `GET /api/admin/barbershops?q=` (nome ou slug) → nome, slug, `suspended_at`, `created_at`, quantidade de membros ativos e de agendamentos; `POST /api/admin/barbershops/{id}/suspend` e `/reactivate`; `GET /api/admin/audit?cursor=`.
+- **Sessão**: as rotas do admin leem várias barbearias, então rodam como `app_admin` (BYPASSRLS) numa dependência própria, `admin_session`. As consultas selecionam colunas explícitas da barbearia e contagens; nenhuma lê `users` de clientes.
+- **Suspensão**: grava ou limpa `barbershops.suspended_at` (coluna já existente na migration 0001) e chama `registrar_auditoria` com `barbershop.suspend` ou `barbershop.reactivate`. Com `suspended_at` preenchido: `GET /api/public/{slug}` responde 200 `{name, suspended: true}` sem serviços, e a tela mostra "Barbearia indisponível"; a lista de slots responde vazia; `POST /api/barbearias/{id}/agendamentos` responde 409 `BARBERSHOP_SUSPENDED`. Agendamentos já marcados, transições e painel seguem iguais (ADM-02).
+
 ### Frontend (`frontend/src/features`)
-- Rotas: `/{slug}` (página pública), `/{slug}/agendar`, `/entrar`, `/conta`, `/cancelar`, `/painel/*`.
+- Rotas: `/{slug}` (página pública), `/{slug}/agendar`, `/entrar`, `/conta`, `/cancelar`, `/painel/*`, `/admin/*`.
+- O painel guarda a barbearia ativa no estado global; o seletor (T72) aparece só para quem é membro de mais de uma.
 - Dados via hooks gerados (`@hey-api/openapi-ts` + TanStack Query). O painel usa `refetchInterval: 30_000`.
 - Componentes shadcn/ui pintados com os tokens do FigCraft (`styles/tokens.css`).
 - PWA via vite-plugin-pwa: manifest, ícones, service worker só para arquivos estáticos (sem cache de API).
@@ -230,6 +241,7 @@ Todas as tabelas de tenant têm `barbershop_id` + policy RLS `USING (barbershop_
 # Identidade (global, sem RLS de tenant)
 class User:         id: UUID; name: str; email: str | None; password_hash: str | None; totp_secret_enc: str | None
                     reminders_opt_out: bool; anonymized_at: datetime | None; created_at: datetime
+                    is_platform_admin: bool = False                                   # migration na T24
 class Identity:     id: UUID; user_id: UUID; provider: Literal["google"]; sub: str            # unique(provider, sub)
 class Session:      id: UUID; user_id: UUID; token_hash: str; created_at: datetime; last_used_at: datetime
                     expires_at: datetime; revoked_at: datetime | None; user_agent: str
@@ -290,6 +302,30 @@ Cache: chave `slots:v{versao(membro,data)}:{membro}:{data}:{duracao}`, TTL 60 s;
 
 ### Máquina de estados (`domain/status.py`)
 Tabela fechada de transições (AGD-09). Toda transição passa por `transition(status, event)`, que lança `InvalidTransition` → 409.
+
+---
+
+## Must never: mecanismos
+
+O que impede cada linha do `## Must never` da spec.
+
+| # | Mecanismo |
+| --- | --- |
+| N1 | RLS com `FORCE ROW LEVEL SECURITY` em toda tabela de tenant; `tenant_session` grava `app.barbershop_id` por transação e a API roda como `app_user`; `current_member` responde 404 sem vínculo; o teste-guardião (T7) falha se uma tabela de tenant nascer sem policy. |
+| N2 | `EXCLUDE USING gist (member_id WITH =, period WITH &&)` em `appointments` para os status ocupantes; o 23P01 vira 409 com sugestões. O banco decide, não o código. |
+| N3 | `UNIQUE (barbershop_id, idempotency_key)`; a segunda requisição com a mesma chave devolve o agendamento já criado. |
+| N4 | Rate limit no Redis (5 em 15 min por identificador e por IP, script Lua atômico); OTP guardado como HMAC com a `SECRET_KEY`, só o último vale, uso único com `FOR UPDATE`, morre em 5 erros; senha com argon2id. |
+| N5 | Sessão no banco: `current_user_id` busca a sessão pelo hash do cookie a cada requisição e recusa `revoked_at` ou `expires_at` vencido. Sem JWT, nada fica válido depois da revogação. |
+| N6 | `finish_login(user)` é o único caminho para criar sessão; para dono, a sessão só nasce depois do TOTP válido, em qualquer forma de login (senha, OTP ou Google). |
+| N7 | Dependências `exige_dono` e `exige_membro` (T24) nas rotas; as consultas de barbeiro filtram por `member_id` do próprio membro; teste da matriz papel × rota. |
+| N8 | Rotas do admin selecionam só colunas da barbearia e contagens, nunca `users` de clientes; `is_platform_admin` não abre as rotas de barbearia (sem vínculo em `members`, `current_member` dá 404); teste confere os campos da resposta. |
+| N9 | Link de cancelamento assinado com HMAC (id + início), conferido com `compare_digest` e vencido no início; `domain/policy.py` recusa cancelar depois do início (409). |
+| N10 | O job de lembrete relê o agendamento e `users.reminders_opt_out` na hora de enviar; os templates da T39 são só transacionais, não existe envio em massa. |
+| N11 | Filtro do `logging` (T68) troca e-mails e telefones por `[removido]`, inclusive no log de acesso; Sentry com `data_collection` desligando IP, cookies, corpos, variáveis locais e parâmetros de SQL. |
+| N12 | Cron `lgpd_anonimizar` sobrescreve nome, e-mail e telefone, apaga `identities`, `sessions` e `otps` do usuário e mantém os agendamentos passados como "Cliente removido". |
+| N13 | `pg_dump` diário enviado para fora da VPS (B2 ou R2) e restauração testada todo mês em container limpo (Check C2). |
+| N14 | `old_slugs` guarda o slug antigo por 12 meses e a rota `/{slug}` responde 301 para o novo; a troca é limitada a uma a cada 30 dias. |
+| N15 | Google: conta achada pelo `sub`; vínculo por e-mail só para `@gmail.com` ou com `hd`; nos outros casos, OTP no e-mail antes de vincular (AUTH-14); token com assinatura, `aud`, `iss` e `exp` conferidos. |
 
 ---
 

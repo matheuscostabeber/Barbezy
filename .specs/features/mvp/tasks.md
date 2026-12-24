@@ -424,7 +424,7 @@ T21 -> T24
 **Gate**: full
 
 #### T24: Autorização por papel
-**What**: Dependências `exige_dono`, `exige_membro`, `exige_admin`; barbeiro sem acesso a faturamento da casa, dados de outros barbeiros e configurações; admin sem dados pessoais de clientes.
+**What**: Migration com `users.is_platform_admin`; dependências `exige_dono`, `exige_membro`, `exige_admin`; barbeiro sem acesso a faturamento da casa, dados de outros barbeiros e configurações; admin sem dados pessoais de clientes.
 **Where**: `backend/app/core/permissoes.py`
 **Depends on**: T21, T8
 **Requirement**: AUTH-10, AUTH-11
@@ -734,7 +734,7 @@ T42 -> T70 -> T71
 **Gate**: full
 
 #### T70: Admin lista, busca e suspende barbearias
-**What**: Migration com `barbershops.suspended_at`; `GET /api/admin/barbershops?q=` (busca por nome ou slug, com situação, data de criação e contagens de membros e agendamentos, sem dados de clientes); `POST /api/admin/barbershops/{id}/suspend` e `/reactivate`. A página pública e a criação de agendamento respeitam a suspensão; suspender e reativar vão para o audit log.
+**What**: `GET /api/admin/barbershops?q=` (busca por nome ou slug, com situação, data de criação e contagens de membros e agendamentos, sem dados de clientes); `POST /api/admin/barbershops/{id}/suspend` e `/reactivate`. A página pública e a criação de agendamento respeitam a suspensão; suspender e reativar vão para o audit log.
 **Where**: `backend/app/modules/admin/barbershops.py`
 **Depends on**: T24, T30, T33, T42
 **Requirement**: ADM-01, ADM-02
