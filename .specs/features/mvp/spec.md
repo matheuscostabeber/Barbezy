@@ -447,9 +447,9 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 | CAN-07 | P1: Cancelamento | Tasks | Implementing |
 | CAN-08 | P1: Cancelamento | Tasks | Pending |
 | CAN-09 | P1: Cancelamento | Tasks | Pending |
-| AUTH-01 | P1: Autenticação | Tasks | Pending |
+| AUTH-01 | P1: Autenticação | Tasks | Implementing |
 | AUTH-02 | P1: Autenticação | Tasks | Implementing |
-| AUTH-03 | P1: Autenticação | Tasks | Pending |
+| AUTH-03 | P1: Autenticação | Tasks | Implementing |
 | AUTH-04 | P1: Autenticação | Tasks | Pending |
 | AUTH-05 | P1: Autenticação | Tasks | Pending |
 | AUTH-06 | P1: Autenticação | Tasks | Implementing |
