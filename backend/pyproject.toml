@@ -38,4 +38,7 @@ strict = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Marcador desconhecido (ex.: "reqs" no lugar de "req") quebra a execução.
+# req_marker mostra o ID do requisito na saída; pytester testa esse plugin.
+addopts = ["--strict-markers", "-p", "tests.req_marker", "-p", "pytester"]
 pythonpath = ["."]
