@@ -10,7 +10,8 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Design**: `.specs/features/mvp/design.md`
 **Status**: Approved
-**Approved**: 2026-11-27 - user: "eu aprovo"
+**Approved**: 2026-12-24 - user: "eu aprovo, pode fazer o push e abrir o PR"
+**Aprovação anterior** (plano antes da migração): 2026-11-27 - user: "eu aprovo"
 **Slice gate**: `make lint typecheck test-unit test-int`
 **Build**: `make build; make typecheck; make lint; make test-unit; make test-int`
 **Run unit**: `cd backend && uv run pytest tests/unit -v`
