@@ -22,6 +22,7 @@ def linhas_do_stdout(capsys: pytest.CaptureFixture[str]) -> list[str]:
     return capsys.readouterr().out.strip().splitlines()
 
 
+@pytest.mark.req("NFR-07")
 def test_log_sai_em_json_no_stdout(capsys: pytest.CaptureFixture[str]) -> None:
     configurar_logging()
 
@@ -38,6 +39,7 @@ def test_log_sai_em_json_no_stdout(capsys: pytest.CaptureFixture[str]) -> None:
     assert horario.utcoffset() is not None  # horário com fuso, sem ambiguidade
 
 
+@pytest.mark.req("NFR-08")
 def test_log_troca_email_e_telefone_por_removido(capsys: pytest.CaptureFixture[str]) -> None:
     configurar_logging()
     log = logging.getLogger("app.notificacoes")
@@ -57,6 +59,7 @@ def test_log_troca_email_e_telefone_por_removido(capsys: pytest.CaptureFixture[s
     ]
 
 
+@pytest.mark.req("NFR-08")
 def test_excecao_no_log_tambem_sai_sem_dados_pessoais(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
@@ -74,6 +77,7 @@ def test_excecao_no_log_tambem_sai_sem_dados_pessoais(
     assert "[removido]" in log["excecao"]
 
 
+@pytest.mark.req("NFR-08")
 def test_log_de_acesso_nao_mostra_o_ip_do_cliente(capsys: pytest.CaptureFixture[str]) -> None:
     configurar_logging()
 

@@ -3,7 +3,11 @@
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
+import pytest
+
 from app.domain.slots import Period, TimeRange, available_slots
+
+pytestmark = pytest.mark.req("AGD-01")
 
 SAO_PAULO = ZoneInfo("America/Sao_Paulo")  # UTC-3, sem horário de verão
 TOKYO = ZoneInfo("Asia/Tokyo")  # UTC+9
@@ -125,6 +129,7 @@ def test_early_morning_in_tokyo_is_previous_day_in_utc() -> None:
     assert result[0] == datetime(2027, 3, 9, 23, 0, tzinfo=UTC)
 
 
+@pytest.mark.req("AGD-02")
 def test_slots_respect_min_and_max_notice() -> None:
     hours = [TimeRange(time(9), time(13))]
 
@@ -142,6 +147,7 @@ def test_slots_respect_min_and_max_notice() -> None:
     assert slots(hours, 30, now=now, day=last_day + timedelta(days=1)) == []
 
 
+@pytest.mark.req("AGD-02")
 def test_max_notice_uses_the_barbershop_calendar_day() -> None:
     # 01/03 23:30 em São Paulo já é 02/03 em UTC; o "hoje" é o da barbearia.
     now = local(23, 30, day=date(2027, 3, 1))
@@ -150,6 +156,7 @@ def test_max_notice_uses_the_barbershop_calendar_day() -> None:
     assert slots([TimeRange(time(9), time(10))], 30, now=now, day=date(2027, 4, 1)) == []
 
 
+@pytest.mark.req("AGD-02")
 def test_past_day_has_no_slots() -> None:
     assert (
         slots([TimeRange(time(9), time(18))], 30, now=local(9, day=DAY + timedelta(days=1))) == []

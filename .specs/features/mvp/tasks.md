@@ -10,8 +10,10 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Design**: `.specs/features/mvp/design.md`
 **Status**: Approved
-**Approved**: 2026-11-27 - user: "eu aprovo"
-**Build**: `make build; make typecheck; make lint`
+**Approved**: 2026-12-24 - user: "eu aprovo, pode fazer o push e abrir o PR"
+**Aprovação anterior** (plano antes da migração): 2026-11-27 - user: "eu aprovo"
+**Slice gate**: `make lint typecheck test-unit test-int`
+**Build**: `make build; make typecheck; make lint; make test-unit; make test-int`
 **Run unit**: `cd backend && uv run pytest tests/unit -v`
 **Run int**: `cd backend && uv run pytest tests/integration -v`
 
@@ -68,10 +70,71 @@ Fases em ordem; dentro de uma fase, na ordem dos diagramas. Dependências entre 
 | 4 | Catálogo | T25–T30 |
 | 5 | Agenda | T31–T36 |
 | 6 | Notificações | T37–T41 |
-| 7 | LGPD e resumo | T42–T46 |
+| 7 | LGPD, resumo e admin | T42–T46, T70–T71 |
 | 8 | Site público | T66, T47–T54 |
-| 9 | Painel | T55–T61 |
+| 9 | Painel | T55–T61, T72–T73 |
 | 10 | Deploy e lançamento | T10–T11, T62–T65, T69 |
+
+---
+
+## Slices
+
+Uma slice por task (ou por grupo de tasks que só faz sentido junto), na ordem de execução. O detalhe de cada task (o quê, onde, "Você aprende", "Done when") fica em `## Task Breakdown`; a branch e o PR continuam com o número da task. A slice está pronta quando os testes com os IDs dela passam, o `Slice gate` passa e nenhum teste existente foi removido ou pulado.
+
+- [x] **S1** T3–T9, T67, T68: fundação (repo, Docker, FastAPI, banco, RLS, tenant, CI, Sentry, logs) - NFR-05, NFR-06, NFR-07, NFR-08, AUTH-08, AUTH-09
+- [x] **S2** T12: máquina de estados do agendamento - AGD-09
+- [x] **S3** T13: cálculo de slots - AGD-01, AGD-02
+- [x] **S4** T14: overrides e faixa de preço - AGD-04, SRV-02
+- [x] **S5** T15: política de cancelamento, remarcação e no-show - CAN-04..07
+- [x] **S6** T16: métricas do resumo mensal - REL-02, REL-03
+- [x] **S7** T17: schemas de catálogo - TEN-02, TEN-07, SRV-01
+- [x] **S8** T18: tabelas de identidade - AUTH-06
+- [x] **S9** T19: rate limiter - AUTH-02
+- [x] **S10** T20: OTP por e-mail - AUTH-01, AUTH-03
+- [ ] **S11** T21: sessões - AUTH-06, AUTH-07
+- [ ] **S12** T22: login com senha + TOTP do dono - AUTH-04, AUTH-05, AUTH-13
+- [ ] **S13** T23: login com Google - AUTH-12, AUTH-14
+- [ ] **S14** T24: autorização por papel - AUTH-10, AUTH-11
+- [ ] **S15** T25, T26: tabelas de catálogo, onboarding e slug - TEN-01..04
+- [ ] **S16** T27: equipe e convites - TEN-05, TEN-06
+- [ ] **S17** T28: jornadas e bloqueios - TEN-07
+- [ ] **S18** T29: serviços e overrides - SRV-03, SRV-05..07
+- [ ] **S19** T30: página pública e prévia do link - TEN-09, AGD-04
+- [ ] **S20** T31: tabela de agendamento + exclusion constraint - AGD-05
+- [ ] **S21** T32: endpoint de slots com cache - AGD-01, AGD-02, SRV-03, NFR-02
+- [ ] **S22** T33: criar agendamento - AGD-03, AGD-05..07, AGD-11, SRV-04
+- [ ] **S23** T34: transições do agendamento - CAN-01..03, AGD-10, REL-04
+- [ ] **S24** T35: link assinado de cancelamento - CAN-08, CAN-09
+- [ ] **S25** T36: listagens de agenda - AUTH-10
+- [ ] **S26** T37, T38: outbox, worker e relay - NOT-05
+- [ ] **S27** T39: adapter de e-mail e templates - NOT-07, AUTH-15
+- [ ] **S28** T40: jobs de confirmação, cancelamento e lembretes - NOT-01..03, NOT-05
+- [ ] **S29** T41: opt-out de lembretes - NOT-04
+- [ ] **S30** T42: audit log - LGPD-05
+- [ ] **S31** T43: exclusão de conta - LGPD-01, LGPD-02, LGPD-06
+- [ ] **S32** T44: exportação de dados - LGPD-03
+- [ ] **S33** T45: retenção - LGPD-04
+- [ ] **S34** T46: resumo mensal - REL-01, REL-05
+- [ ] **S35** T70: admin lista, busca e suspende barbearias - ADM-01, ADM-02
+- [ ] **S36** T71: admin vê o registro de auditoria - ADM-03
+- [ ] **S37** T66, T47–T50: telas revisadas, design system, cliente da API, shell e página pública - TEN-08, SRV-06, AGD-04
+- [ ] **S38** T51: fluxo de agendamento - AGD-04, AGD-06, AGD-08
+- [ ] **S39** T52: telas de login - AUTH-01, AUTH-04
+- [ ] **S40** T53: minha conta - CAN-01, CAN-05, LGPD-01, LGPD-03
+- [ ] **S41** T54: cancelar pelo link - CAN-08, CAN-09
+- [ ] **S42** T55: onboarding do dono - TEN-01, TEN-02
+- [ ] **S43** T56: agenda do barbeiro - NOT-06, REL-04, CAN-06
+- [ ] **S44** T57: serviços - SRV-01, SRV-02, SRV-07
+- [ ] **S45** T58: equipe e convites - TEN-05, TEN-06
+- [ ] **S46** T59: jornadas e bloqueios - TEN-07
+- [ ] **S47** T60: configurações da barbearia - TEN-03, TEN-04, TEN-08
+- [ ] **S48** T61: resumo do mês - REL-01, REL-05
+- [ ] **S49** T72: seletor de barbearias no painel - TEN-10
+- [ ] **S50** T73: telas do admin - ADM-01..03
+- [ ] **S51** T10, T11, T62: VPS, deploy e backup diário - NFR-03
+- [ ] **S52** T63: restauração testada - NFR-04
+- [ ] **S53** T64: teste de disputa de horário - NFR-01
+- [ ] **S54** T65, T69: revisão de segurança e monitor de uptime - NFR-09
 
 ---
 
@@ -350,19 +413,19 @@ T21 -> T24
 **Gate**: full
 
 #### T23: Login com Google
-**What**: Fluxo OIDC com Authlib; vincula por e-mail verificado ou cria conta.
+**What**: Fluxo OIDC com Authlib; acha a conta pelo `sub`; com e-mail `@gmail.com` ou `hd`, vincula por e-mail ou cria conta; nos outros casos, pede OTP antes de vincular ou criar.
 **Where**: `backend/app/modules/auth/google.py`
 **Depends on**: T21
-**Requirement**: AUTH-12
+**Requirement**: AUTH-12, AUTH-14
 **Quem escreve**: Claude (explicando)
 **Você aprende**: OAuth em linguagem simples (redirect, code, token), por que só e-mail verificado.
 **Done when**:
-- [ ] Com o Google simulado: conta existente vinculada; conta nova criada; e-mail não verificado recusado
+- [ ] Com o Google simulado: conta `@gmail.com` existente vinculada; conta nova `@gmail.com` criada; e-mail de outro provedor só vinculado ou criado após OTP; e-mail não verificado recusado
 **Tests**: integration
 **Gate**: full
 
 #### T24: Autorização por papel
-**What**: Dependências `exige_dono`, `exige_membro`, `exige_admin`; barbeiro sem acesso a faturamento da casa, dados de outros barbeiros e configurações; admin sem dados pessoais de clientes.
+**What**: Migration com `users.is_platform_admin`; dependências `exige_dono`, `exige_membro`, `exige_admin`; barbeiro sem acesso a faturamento da casa, dados de outros barbeiros e configurações; admin sem dados pessoais de clientes.
 **Where**: `backend/app/core/permissoes.py`
 **Depends on**: T21, T8
 **Requirement**: AUTH-10, AUTH-11
@@ -566,10 +629,10 @@ T39 -> T40
 **Gate**: full
 
 #### T39: Adapter de e-mail e templates
-**What**: Envio via SDK Resend (Mailpit local) e templates de OTP, convite, confirmação, lembrete, cancelamento/remarcação e exportação. O e-mail do OTP sai do envio SMTP direto da T20 e passa para o worker (AD-004).
+**What**: Envio via SDK Resend (Mailpit local) e templates de OTP, convite, confirmação, lembrete, cancelamento/remarcação e exportação. O código de login troca o SMTP da T20 pelo Resend e continua saindo direto da rota, com 503 `EMAIL_UNAVAILABLE` quando o envio falha (AD-017, AUTH-15).
 **Where**: `backend/app/modules/notificacoes/email.py`
 **Depends on**: T3
-**Requirement**: NOT-07
+**Requirement**: NOT-07, AUTH-15
 **Quem escreve**: Claude (explicando)
 **Você aprende**: templates, integração com API externa, tratar erro do provedor.
 **Done when**:
@@ -608,6 +671,8 @@ T42 -> T43
 T42 -> T44
 T42 -> T45
 T46
+T42 -> T70 -> T71
+T42 -> T71
 ```
 
 #### T42: Audit log
@@ -670,6 +735,30 @@ T46
 **Tests**: integration
 **Gate**: full
 
+#### T70: Admin lista, busca e suspende barbearias
+**What**: `GET /api/admin/barbershops?q=` (busca por nome ou slug, com situação, data de criação e contagens de membros e agendamentos, sem dados de clientes); `POST /api/admin/barbershops/{id}/suspend` e `/reactivate`. A página pública e a criação de agendamento respeitam a suspensão; suspender e reativar vão para o audit log.
+**Where**: `backend/app/modules/admin/barbershops.py`
+**Depends on**: T24, T30, T33, T42
+**Requirement**: ADM-01, ADM-02
+**Quem escreve**: Claude (explicando)
+**Você aprende**: papel de admin com menor privilégio, consulta agregada sem expor dados pessoais.
+**Done when**:
+- [ ] Busca por slug traz contagens sem dados de clientes; barbearia suspensa mostra "Barbearia indisponível" e recusa agendamento novo, mantendo os já marcados e o painel; reativar volta a aceitar
+**Tests**: integration
+**Gate**: full
+
+#### T71: Admin vê o registro de auditoria
+**What**: `GET /api/admin/audit` paginado, com as entradas do audit log (LGPD-05) e as suspensões e reativações, cada uma com autor e data.
+**Where**: `backend/app/modules/admin/audit.py`
+**Depends on**: T42, T70
+**Requirement**: ADM-03
+**Quem escreve**: Claude (explicando)
+**Você aprende**: paginação por cursor, por que a auditoria só cresce e nunca é editada.
+**Done when**:
+- [ ] Lista as ações sensíveis e as suspensões com autor e data; quem não é admin recebe 404
+**Tests**: integration
+**Gate**: full
+
 ### Phase 8: Site público
 
 ```
@@ -681,7 +770,7 @@ T49 -> T54
 ```
 
 #### T66: Revisão das telas do FigCraft para o MVP
-**What**: Ajustar `design/barber-app.figcraft` ao escopo do MVP: tirar ou marcar como fase 2 as telas "05 · Pagamento (hold 10 min)", "12 · Painel · Plano (carência + downgrade)" e reduzir "11 · Relatórios e comissão" ao resumo mensal; desenhar as telas do MVP que faltam (cancelamento pelo link do e-mail, aceite de convite, desativar lembretes) e a versão mobile de "03 · Horário disputado (409)". Desktop e Mobile, claro e escuro.
+**What**: Ajustar `design/barber-app.figcraft` ao escopo do MVP: tirar ou marcar como fase 2 as telas "05 · Pagamento (hold 10 min)", "12 · Painel · Plano (carência + downgrade)" e reduzir "11 · Relatórios e comissão" ao resumo mensal; desenhar as telas do MVP que faltam (cancelamento pelo link do e-mail, aceite de convite, desativar lembretes, seletor de barbearias, telas do admin) e a versão mobile de "03 · Horário disputado (409)". Desktop e Mobile, claro e escuro.
 **Where**: `design/barber-app.figcraft`
 **Depends on**: None
 **Requirement**: AD-008
@@ -799,6 +888,8 @@ T55 -> T58
 T55 -> T59
 T55 -> T60
 T55 -> T61
+T55 -> T72
+T73
 ```
 
 #### T55: Onboarding do dono
@@ -882,6 +973,30 @@ T55 -> T61
 **Você aprende**: formatar dinheiro e porcentagem em pt-BR.
 **Done when**:
 - [ ] E2E: seed da spec mostra R$ 500,00 e 16,7%
+**Tests**: e2e
+**Gate**: full
+
+#### T72: Seletor de barbearias no painel
+**What**: `GET /api/me/barbershops` (barbearias em que o usuário é membro ativo) e seletor no topo do painel que troca a barbearia do contexto; some quando o usuário tem uma barbearia só.
+**Where**: `frontend/src/features/painel/BarbershopSwitcher.tsx`
+**Depends on**: T55
+**Requirement**: TEN-10
+**Quem escreve**: Claude (explicando)
+**Você aprende**: estado global da barbearia ativa e como cada tela reage à troca.
+**Done when**:
+- [ ] E2E: dono de 2 barbearias troca pelo seletor e vê a agenda e os serviços da outra; quem tem 1 barbearia não vê o seletor
+**Tests**: integration, e2e
+**Gate**: full
+
+#### T73: Telas do admin
+**What**: Busca de barbearias, suspender e reativar com confirmação, e registro de auditoria.
+**Where**: `frontend/src/features/admin/`
+**Depends on**: T49, T70, T71
+**Requirement**: ADM-01, ADM-02, ADM-03
+**Quem escreve**: Claude (explicando)
+**Você aprende**: telas internas simples, confirmação antes de ação destrutiva.
+**Done when**:
+- [ ] E2E: admin busca pelo slug, suspende, vê "Barbearia indisponível" na página pública, reativa e vê as duas ações na auditoria
 **Tests**: e2e
 **Gate**: full
 
@@ -986,232 +1101,15 @@ T65
 
 ## Checks
 
-**C1** - Onboarding concluído cria a barbearia com página pública ativa em `/{slug}` (TEN-01, AC 1)
-Proof: run int | test_onboarding.py::test_onboarding_cria_barbearia_com_pagina_ativa PASSED
+Cada critério é provado por um teste marcado com `@pytest.mark.req("<ID>")` (plugin `backend/tests/req_marker.py`), que põe o ID na linha do `pytest -v` antes do resultado: `...::test_sixth_attempt_within_15_minutes_returns_429 AUTH-02 PASSED` (`Run unit`, `Run int` e, a partir da T49, `Run e2e`). Toda task que implementa um critério marca o teste que o prova. Aqui fica só o que teste nenhum prova.
 
-**C2** - Slug existente, reservado ou fora de `^[a-z0-9-]{3,40}$` é rejeitado com "Endereço indisponível" (TEN-02, AC 2)
-Proof: run int | test_onboarding.py::test_slug_indisponivel_rejeitado PASSED
-
-**C3** - Slug antigo responde 301 para o novo por 12 meses (TEN-03, AC 3)
-Proof: run int | test_slug.py::test_slug_antigo_redireciona_301 PASSED
-
-**C4** - Troca de slug com menos de 30 dias da anterior é rejeitada (TEN-04, AC 4)
-Proof: run int | test_slug.py::test_alterar_slug_antes_de_30_dias_rejeitado PASSED
-
-**C5** - Convite envia link válido por 7 dias (TEN-05, AC 5)
-Proof: run int | test_convites.py::test_convite_envia_link_valido_por_7_dias PASSED
-
-**C6** - Convite expirado ou usado mostra "Convite inválido" e não cria vínculo (TEN-06, AC 6)
-Proof: run int | test_convites.py::test_convite_expirado_ou_usado_invalido PASSED
-
-**C7** - Faixas de jornada sobrepostas são rejeitadas (TEN-07, AC 7)
-Proof: run int | test_jornadas.py::test_faixas_sobrepostas_rejeitadas PASSED
-
-**C8** - Logo, capa e cor de destaque aparecem na página pública no próximo carregamento (TEN-08, AC 8)
-Proof: `cd frontend && pnpm playwright test e2e/publico.spec.ts -g "exibe logo capa e cor"`
-
-**C9** - `/{slug}` devolve HTML com `og:title` = nome e `og:image` = capa, ou logo sem capa (TEN-09, AC 9)
-Proof: run int | test_public_page.py::test_html_tem_og_title_e_og_image PASSED
-
-**C10** - Serviço exige nome, duração múltipla de 15 entre 15 e 240, preço ≥ 0 e categoria válida (SRV-01, AC 1)
-Proof: run unit | test_catalog_schemas.py::test_service_validates_duration_price_category PASSED
-
-**C11** - Override de preço e duração do barbeiro é usado nos agendamentos com ele (SRV-02, AC 2)
-Proof: run unit | test_assignment.py::test_override_of_price_and_duration_per_member PASSED
-
-**C12** - Barbeiro desabilitado para um serviço não aparece nos slots desse serviço (SRV-03, AC 3)
-Proof: run int | test_slots_api.py::test_barbeiro_desabilitado_fora_dos_slots PASSED
-
-**C13** - Agendamento grava preço e duração vigentes (SRV-04, AC 4)
-Proof: run int | test_agendamento_criar.py::test_preco_e_duracao_congelados PASSED
-
-**C14** - Alterar o preço do serviço mantém o preço dos agendamentos existentes (SRV-05, AC 5)
-Proof: run int | test_servicos.py::test_alterar_preco_mantem_agendamentos_existentes PASSED
-
-**C15** - Serviço desativado some da página pública e mantém agendamentos futuros (SRV-06, AC 6)
-Proof: run int | test_servicos.py::test_servico_desativado_some_da_pagina_publica PASSED
-
-**C16** - Excluir serviço com agendamentos é recusado com oferta de desativação (SRV-07, AC 7)
-Proof: run int | test_servicos.py::test_excluir_servico_com_agendamentos_recusado PASSED
-
-**C17** - Slots = jornada − bloqueios − ocupados, grade de 15 min, no fuso da barbearia (AGD-01, AC 1)
-Proof: run unit | test_slots.py::test_slots_are_shift_minus_blocks_and_busy_on_15_min_grid PASSED
-
-**C18** - Slots respeitam antecedência mínima de 2 h e máxima de 30 dias (AGD-02, AC 2)
-Proof: run unit | test_slots.py::test_slots_respect_min_and_max_notice PASSED
-
-**C19** - Criar agendamento sem barbeiro é recusado com 422 (AGD-03, AC 3)
-Proof: run int | test_agendamento_criar.py::test_requires_member_id PASSED
-
-**C20** - O preço "a partir de" é o menor entre os barbeiros habilitados, com overrides (AGD-04, AC 4)
-Proof: run unit | test_assignment.py::test_price_range_between_eligible_members PASSED
-
-**C21** - O banco impede dois agendamentos ocupantes sobrepostos do mesmo barbeiro (AGD-05, AC 5)
-Proof: run int | test_agendamento_schema.py::test_exclusion_impede_sobreposicao PASSED
-
-**C22** - Conflito responde 409 com "Esse horário acabou de ser reservado" e até 3 sugestões (AGD-06, AC 6)
-Proof: run int | test_agendamento_criar.py::test_conflito_409_com_3_sugestoes PASSED
-
-**C23** - Confirmação cria o agendamento em `CONFIRMADO` com forma "Pagar no local" (AGD-07, AC 7)
-Proof: run int | test_agendamento_criar.py::test_cria_confirmado_pagar_no_local PASSED
-
-**C24** - Cliente sem login é levado ao login e volta com a seleção preservada (AGD-08, AC 8)
-Proof: `cd frontend && pnpm playwright test e2e/agendar.spec.ts -g "exige login preservando selecao"`
-
-**C25** - Só as transições de `CONFIRMADO` para os 4 estados finais são permitidas (AGD-09, AC 9)
-Proof: run unit | test_status.py::test_allowed_transitions[CONFIRMED-COMPLETE] PASSED
-
-**C26** - Transição fora da lista responde 409 e não altera o agendamento (AGD-10, AC 10)
-Proof: run int | test_transicoes.py::test_transicao_invalida_409_sem_alterar PASSED
-
-**C27** - Mesma `Idempotency-Key` devolve o mesmo agendamento sem criar outro (AGD-11, AC 11)
-Proof: run int | test_agendamento_criar.py::test_idempotency_key_devolve_mesmo_agendamento PASSED
-
-**C28** - Cliente cancela antes do início → `CANCELADO_CLIENTE` (CAN-01, AC 1)
-Proof: run int | test_transicoes.py::test_cliente_cancela_antes_do_inicio PASSED
-
-**C29** - Cliente cancela depois do início → 409 sem alterar (CAN-02, AC 2)
-Proof: run int | test_transicoes.py::test_cliente_cancela_depois_do_inicio_409 PASSED
-
-**C30** - Barbearia cancela → `CANCELADO_BARBEARIA` (CAN-03, AC 3)
-Proof: run int | test_transicoes.py::test_barbearia_cancela PASSED
-
-**C31** - Remarcar com antecedência ≥ janela é permitido (CAN-04, AC 4)
-Proof: run unit | test_policy.py::test_reschedule_with_notice_greater_or_equal_window[exact] PASSED
-
-**C32** - Remarcar com antecedência < janela é recusado (CAN-05, AC 5)
-Proof: run unit | test_policy.py::test_reschedule_inside_window_is_refused[minus_1min] PASSED
-
-**C33** - No-show até 24 h após o início é permitido (CAN-06, AC 6)
-Proof: run unit | test_policy.py::test_no_show_up_to_24h[exactly_24h] PASSED
-
-**C34** - No-show antes do início ou após 24 h é recusado (CAN-07, AC 7)
-Proof: run unit | test_policy.py::test_no_show_before_start_or_after_24h_is_refused[24h_plus_1min] PASSED
-
-**C35** - Link de cancelamento antes do início cancela sem login (CAN-08, AC 8)
-Proof: run int | test_link_cancelamento.py::test_link_valido_cancela_sem_login PASSED
-
-**C36** - Link após o início ou com assinatura inválida mostra "Link expirado" (CAN-09, AC 9)
-Proof: run int | test_link_cancelamento.py::test_link_expirado_ou_assinatura_invalida PASSED
-
-**C37** - OTP por e-mail tem 6 dígitos e vale 10 minutos (AUTH-01, AC 1)
-Proof: run int | test_otp.py::test_otp_6_digitos_valido_10_min PASSED
-
-**C38** - 6ª tentativa em 15 min por identificador ou IP responde 429 (AUTH-02, AC 2)
-Proof: run int | test_rate_limit.py::test_sexta_tentativa_em_15_min_429 PASSED
-
-**C39** - OTP usado não vale de novo (AUTH-03, AC 3)
-Proof: run int | test_otp.py::test_otp_usado_nao_vale_de_novo PASSED
-
-**C40** - Dono sem 2FA precisa configurar TOTP antes do painel (AUTH-04, AC 4)
-Proof: run int | test_senha_totp.py::test_dono_sem_totp_precisa_configurar PASSED
-
-**C41** - Dono precisa de TOTP válido em todo login (AUTH-05, AC 5)
-Proof: run int | test_senha_totp.py::test_dono_exige_totp_em_todo_login PASSED
-
-**C42** - Login cria sessão no banco e cookie httpOnly, Secure, SameSite=Lax, 30 dias (AUTH-06, AC 6)
-Proof: run int | test_sessoes.py::test_login_cria_sessao_e_cookie_seguro PASSED
-
-**C43** - Sessão revogada responde 401 (AUTH-07, AC 7)
-Proof: run int | test_sessoes.py::test_sessao_revogada_401 PASSED
-
-**C44** - RLS impede ler dados de outra barbearia mesmo sem filtro na query (AUTH-08, AC 8)
-Proof: run int | test_rls.py::test_rls_isolates_tenants PASSED
-
-**C45** - Recurso de outra barbearia responde 404 (AUTH-09, AC 9)
-Proof: run int | test_tenancy.py::test_resource_of_another_barbershop_returns_404 PASSED
-
-**C46** - Barbeiro não acessa faturamento da casa, dados de outros barbeiros nem configurações (AUTH-10, AC 10)
-Proof: run int | test_permissoes.py::test_barbeiro_negado_faturamento_e_configuracoes PASSED
-
-**C47** - Admin não acessa dados pessoais de clientes (AUTH-11, AC 11)
-Proof: run int | test_permissoes.py::test_admin_sem_dados_pessoais_de_clientes PASSED
-
-**C48** - Google vincula à conta com mesmo e-mail verificado ou cria conta nova (AUTH-12, AC 12)
-Proof: run int | test_google.py::test_google_vincula_ou_cria_conta PASSED
-
-**C49** - Login com senha compara com hash argon2id (AUTH-13, AC 13)
-Proof: run int | test_senha_totp.py::test_login_senha_argon2id PASSED
-
-**C50** - Agendamento confirmado gera e-mail com link de cancelamento (NOT-01, AC 1)
-Proof: run int | test_jobs_notificacao.py::test_confirmacao_enviada_com_link_de_cancelamento PASSED
-
-**C51** - Lembretes de 24 h e 2 h saem uma vez cada (NOT-02, AC 2)
-Proof: run int | test_jobs_notificacao.py::test_lembretes_24h_e_2h_uma_vez_cada PASSED
-
-**C52** - Cancelamento e remarcação notificam cliente e barbeiro por e-mail (NOT-03, AC 3)
-Proof: run int | test_jobs_notificacao.py::test_cancelamento_e_remarcacao_notificam_cliente_e_barbeiro PASSED
-
-**C53** - Opt-out suspende lembretes e mantém confirmações e cancelamentos (NOT-04, AC 4)
-Proof: run int | test_optout.py::test_optout_suspende_lembretes_mantem_confirmacoes PASSED
-
-**C54** - Falha de envio tenta 3 vezes com backoff e não altera o agendamento (NOT-05, AC 5)
-Proof: run int | test_jobs_notificacao.py::test_falha_tenta_3_vezes_sem_alterar_agendamento PASSED
-
-**C55** - Painel reflete mudança em até 30 s sem recarregar (NOT-06, AC 6)
-Proof: `cd frontend && pnpm playwright test e2e/painel.spec.ts -g "agenda atualiza em ate 30 segundos"`
-
-**C56** - Só existem templates de e-mail transacionais (NOT-07, AC 7)
-Proof: run unit | test_email.py::test_apenas_templates_transacionais PASSED
-
-**C57** - Resumo mostra contagem por status do mês no fuso da barbearia (REL-01, AC 1)
-Proof: run int | test_resumo.py::test_contagem_por_status_no_fuso_da_barbearia PASSED
-
-**C58** - Faturamento = soma do preço congelado dos `CONCLUIDO` (REL-02, AC 2)
-Proof: run unit | test_metrics.py::test_revenue_sums_completed PASSED
-
-**C59** - Taxa de no-show = NO_SHOW / (CONCLUIDO + NO_SHOW) (REL-03, AC 3)
-Proof: run unit | test_metrics.py::test_no_show_rate PASSED
-
-**C60** - Concluir exige forma de pagamento em {dinheiro, pix, cartão} (REL-04, AC 4)
-Proof: run int | test_transicoes.py::test_concluir_exige_forma_de_pagamento PASSED
-
-**C61** - Barbeiro vê só os próprios atendimentos no resumo (REL-05, AC 5)
-Proof: run int | test_resumo.py::test_barbeiro_ve_apenas_proprios_numeros PASSED
-
-**C62** - Exclusão confirmada por OTP cancela futuros e anonimiza em até 15 dias (LGPD-01, AC 1)
-Proof: run int | test_exclusao.py::test_exclusao_cancela_futuros_e_anonimiza PASSED
-
-**C63** - Agendamentos passados de conta excluída mostram "Cliente removido" (LGPD-02, AC 2)
-Proof: run int | test_exclusao.py::test_passados_exibem_cliente_removido PASSED
-
-**C64** - Exportação envia JSON com conta e agendamentos por e-mail (LGPD-03, AC 3)
-Proof: run int | test_exportacao.py::test_exportacao_envia_json_por_email PASSED
-
-**C65** - Retenção apaga atendimentos > 5 anos e logs > 6 meses, preserva o resto (LGPD-04, AC 4)
-Proof: run int | test_retencao.py::test_retencao_apaga_fora_do_prazo PASSED
-
-**C66** - Audit log registra preço, papel, exportação e exclusão com autor e data (LGPD-05, AC 5)
-Proof: run int | test_audit.py::test_audit_registra_acoes_sensiveis PASSED
-
-**C67** - Nenhum schema ou model coleta CPF, nascimento ou endereço do cliente (LGPD-06, AC 6)
-Proof: run int | test_exclusao.py::test_nenhum_campo_de_cpf_nascimento_endereco PASSED
-
-**C68** - 20 requisições simultâneas no mesmo slot: exatamente 1 sucesso e 19 × 409 (NFR-01, AC 1)
+**C1** - 20 requisições simultâneas no mesmo slot: exatamente 1 sucesso e 19 × 409 (NFR-01)
 Proof: `k6 run load/contention.js`
 
-**C69** - Mudança de agenda invalida o cache de slots daquele barbeiro e dia (NFR-02, AC 2)
-Proof: run int | test_slots_api.py::test_mudanca_de_agenda_invalida_cache PASSED
-
-**C70** - Job de backup envia o dump para storage fora da VPS (NFR-03, AC 3)
-Proof: run int | test_backup.py::test_backup_envia_dump_para_storage PASSED
-
-**C71** - Restauração do último backup em container limpo passa no smoke test (NFR-04, AC 4)
+**C2** - Restauração do último backup em container limpo passa no smoke test (NFR-04)
 Proof: `bash infra/scripts/restore-check.sh`
 
-**C72** - Exceção não tratada responde 500 sem detalhes e é registrada no Sentry (NFR-05, AC 5)
-Proof: run int | test_errors.py::test_excecao_nao_tratada_500_e_sentry PASSED
-
-**C73** - Com `SENTRY_DSN` definido, o Sentry é iniciado com `traces_sample_rate` 0.1 (NFR-06, AC 6)
-Proof: run int | test_errors.py::test_sentry_amostra_10_por_cento_dos_traces PASSED
-
-**C74** - Um log da API sai como uma linha JSON no stdout com horário, nível, origem e mensagem (NFR-07, AC 7)
-Proof: run unit | test_logging.py::test_log_sai_em_json_no_stdout PASSED
-
-**C75** - E-mail e telefone num log saem como `[removido]` (NFR-08, AC 8)
-Proof: run unit | test_logging.py::test_log_troca_email_e_telefone_por_removido PASSED
-
-**C76** - API parada em produção gera e-mail de alerta do UptimeRobot (NFR-09, AC 9)
+**C3** - API parada em produção gera e-mail de alerta do UptimeRobot, e outro quando volta (NFR-09)
 Proof: walk - parar o container da API na VPS e receber o e-mail do UptimeRobot; subir de novo e receber o aviso de volta
 
 ---
@@ -1238,11 +1136,11 @@ Verificado por `validate_tasks.py` (paridade intra-fase; dependências entre fas
 | --- | --- | --- | --- | --- |
 | T3, T4, T9, T10, T11, T48, T65, T66, T69 | config/infra/docs/cliente gerado | none | none | ✅ |
 | T6, T7, T18, T25, T31 | migrations/RLS | integration | integration | ✅ |
-| T5, T8, T19–T24, T26–T30, T32–T38, T40–T46, T67 | rotas/serviços/worker | integration | integration | ✅ |
+| T5, T8, T19–T24, T26–T30, T32–T38, T40–T46, T67, T70, T71 | rotas/serviços/worker | integration | integration | ✅ |
 | T12–T17 | domínio/schemas | unit | unit | ✅ |
 | T39, T68 | adapter puro | unit | unit | ✅ |
 | T47 | componentes UI | unit | unit | ✅ |
-| T49–T61 | telas web | e2e | e2e | ✅ |
+| T49–T61, T72, T73 | telas web | e2e | e2e | ✅ |
 | T62 | backup | integration | integration | ✅ |
 | T63 | restauração | integration | integration | ✅ |
 | T64 | carga | load (k6) | load (k6) | ✅ |

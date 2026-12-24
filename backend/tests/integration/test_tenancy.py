@@ -14,6 +14,8 @@ from app.core.config import Settings
 from app.core.tenancy import CurrentMember, current_member, current_user_id, tenant_session
 from app.main import create_app
 
+pytestmark = pytest.mark.req("AUTH-08")
+
 SHOP_A = "aaaaaaaa-0000-0000-0000-000000000001"
 SHOP_B = "bbbbbbbb-0000-0000-0000-000000000002"
 MISSING_SHOP = "cccccccc-0000-0000-0000-000000000003"
@@ -68,12 +70,14 @@ def client_as(shops: str) -> Iterator[Any]:
         yield login
 
 
+@pytest.mark.req("AUTH-09")
 def test_resource_of_another_barbershop_returns_404(client_as: Any) -> None:
     response = client_as(OWNER_A).get(f"/api/barbershops/{SHOP_B}/probe")
 
     assert response.status_code == 404
 
 
+@pytest.mark.req("AUTH-09")
 def test_404_does_not_reveal_whether_the_barbershop_exists(client_as: Any) -> None:
     other_shop = client_as(OWNER_A).get(f"/api/barbershops/{SHOP_B}/probe")
     missing_shop = client_as(OWNER_A).get(f"/api/barbershops/{MISSING_SHOP}/probe")
@@ -82,6 +86,7 @@ def test_404_does_not_reveal_whether_the_barbershop_exists(client_as: Any) -> No
     assert other_shop.json() == missing_shop.json()
 
 
+@pytest.mark.req("AUTH-09")
 def test_inactive_member_has_no_access(client_as: Any) -> None:
     response = client_as(INACTIVE_BARBER_A).get(f"/api/barbershops/{SHOP_A}/probe")
 

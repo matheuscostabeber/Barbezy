@@ -39,6 +39,7 @@ def sentry() -> Iterator[SentryEmMemoria]:
     sentry_sdk.init()  # desliga o Sentry para os outros testes
 
 
+@pytest.mark.req("NFR-05")
 def test_excecao_nao_tratada_500_e_sentry(sentry: SentryEmMemoria) -> None:
     app = create_app(Settings(sentry_dsn=None))
 
@@ -75,6 +76,7 @@ def desliga_sentry_no_fim() -> Iterator[None]:
     sentry_sdk.init()
 
 
+@pytest.mark.req("NFR-06")
 def test_sentry_amostra_10_por_cento_dos_traces(
     desliga_sentry_no_fim: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -89,6 +91,7 @@ def test_sentry_amostra_10_por_cento_dos_traces(
     assert opcoes["traces_sample_rate"] == 0.1
 
 
+@pytest.mark.req("NFR-08")
 def test_logs_enviados_ao_sentry_saem_sem_dados_pessoais(
     desliga_sentry_no_fim: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:

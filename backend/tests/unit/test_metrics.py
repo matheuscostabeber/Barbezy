@@ -2,6 +2,8 @@
 
 from decimal import Decimal
 
+import pytest
+
 from app.domain.metrics import StatusTotal, monthly_summary
 from app.domain.status import AppointmentStatus
 
@@ -18,10 +20,12 @@ SPEC_MONTH = {
 }
 
 
+@pytest.mark.req("REL-02")
 def test_revenue_sums_completed() -> None:
     assert monthly_summary(SPEC_MONTH).revenue_cents == 50000  # R$ 500,00
 
 
+@pytest.mark.req("REL-02")
 def test_revenue_ignores_other_statuses() -> None:
     month = {
         COMPLETED: StatusTotal(count=1, price_cents=4590),
@@ -34,11 +38,13 @@ def test_revenue_ignores_other_statuses() -> None:
     assert monthly_summary(month).revenue_cents == 4590
 
 
+@pytest.mark.req("REL-03")
 def test_no_show_rate() -> None:
     # 2 / (10 + 2) = 0,1666… → 16,7%
     assert monthly_summary(SPEC_MONTH).no_show_rate == Decimal("0.167")
 
 
+@pytest.mark.req("REL-03")
 def test_no_show_rate_ignores_canceled_and_confirmed() -> None:
     month = {
         COMPLETED: StatusTotal(count=3, price_cents=15000),
@@ -50,6 +56,7 @@ def test_no_show_rate_ignores_canceled_and_confirmed() -> None:
     assert monthly_summary(month).no_show_rate == Decimal("0.250")
 
 
+@pytest.mark.req("REL-03")
 def test_no_show_rate_rounds_half_up() -> None:
     # 1 / 8 = 0,125 exato; 1 / 16 = 0,0625 → 0,063 (não 0,062).
     one_in_eight = {COMPLETED: StatusTotal(7, 0), NO_SHOW: StatusTotal(1, 0)}
@@ -59,6 +66,7 @@ def test_no_show_rate_rounds_half_up() -> None:
     assert monthly_summary(one_in_sixteen).no_show_rate == Decimal("0.063")
 
 
+@pytest.mark.req("REL-03")
 def test_month_without_appointments_has_zero_rate() -> None:
     summary = monthly_summary({})
 
@@ -66,12 +74,14 @@ def test_month_without_appointments_has_zero_rate() -> None:
     assert summary.revenue_cents == 0
 
 
+@pytest.mark.req("REL-03")
 def test_month_with_only_canceled_has_zero_rate() -> None:
     summary = monthly_summary({CANCELED_BY_SHOP: StatusTotal(count=4, price_cents=20000)})
 
     assert summary.no_show_rate == Decimal("0")
 
 
+@pytest.mark.req("REL-01")
 def test_counts_cover_every_status() -> None:
     summary = monthly_summary(SPEC_MONTH)
 

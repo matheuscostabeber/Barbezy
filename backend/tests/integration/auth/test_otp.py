@@ -64,6 +64,7 @@ def last_code(emails: FakeEmailSender) -> str:
     return code_in(emails.sent[-1].text)
 
 
+@pytest.mark.req("AUTH-01")
 def test_request_emails_a_6_digit_code_valid_for_10_minutes(
     client: TestClient, emails: FakeEmailSender, migrated_db: str
 ) -> None:
@@ -84,6 +85,7 @@ def test_request_emails_a_6_digit_code_valid_for_10_minutes(
     assert 9 * 60 < seconds_left <= 10 * 60
 
 
+@pytest.mark.req("AUTH-01")
 def test_code_arrives_in_mailpit(settings: Settings) -> None:
     with DockerContainer(MAILPIT_IMAGE).with_exposed_ports(1025, 8025) as mailpit:
         host = mailpit.get_container_host_ip()
@@ -113,6 +115,7 @@ def wait_until_ready(api: str) -> None:
     raise TimeoutError("Mailpit não respondeu")
 
 
+@pytest.mark.req("AUTH-03")
 def test_correct_code_is_accepted_only_once(client: TestClient, emails: FakeEmailSender) -> None:
     request_code(client)
     code = last_code(emails)
@@ -176,6 +179,7 @@ def test_email_case_and_spaces_do_not_matter(client: TestClient, emails: FakeEma
     assert verify(client, last_code(emails), email=" ana@EXAMPLE.com").status_code == 204
 
 
+@pytest.mark.req("AUTH-02")
 def test_sixth_code_request_for_the_same_email_is_rate_limited(client: TestClient) -> None:
     for _ in range(5):
         assert request_code(client).status_code == 202
@@ -183,6 +187,7 @@ def test_sixth_code_request_for_the_same_email_is_rate_limited(client: TestClien
     assert request_code(client).status_code == 429
 
 
+@pytest.mark.req("AUTH-02")
 def test_sixth_verify_attempt_is_rate_limited(client: TestClient, emails: FakeEmailSender) -> None:
     request_code(client)
     for _ in range(5):

@@ -15,6 +15,8 @@ from app.core.errors import ApiError
 from app.core.rate_limit import RateLimiter, RateLimiterDep, limit_by_ip
 from app.main import create_app
 
+pytestmark = pytest.mark.req("AUTH-02")
+
 MINUTE = 60.0
 START = 1_800_000_000.0  # um instante fixo qualquer
 

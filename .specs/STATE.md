@@ -122,13 +122,29 @@
 - **Date**: 2026-12-21
 - **Status**: active
 
+### AD-016
+- **Decision**: O MVP lança no plano grátis do Resend (100 e-mails/dia, 3.000/mês). Quando o envio passar de ~70 e-mails/dia, assinar o plano pago, que tira o limite diário. E-mail recusado por cota entra nas 3 tentativas da NOT-05 e gera alerta no Sentry.
+- **Reason**: Resposta do usuário em 2026-12-23: "Grátis no início, plano pago ao crescer (Recomendado)". Cada agendamento gasta 3 e-mails (confirmação e lembretes de 24 h e 2 h); o plano grátis cabe uns 30 agendamentos por dia na plataforma inteira.
+- **Trade-off**: Sem custo no lançamento; acima da cota, e-mails ficam retidos até o dia seguinte ou até a troca de plano, e a troca depende de alguém acompanhar o volume.
+- **Scope**: notificações (T39), rollout
+- **Date**: 2026-12-23
+- **Status**: active
+
+### AD-017
+- **Decision**: O código de login (OTP) sai direto da rota, sem outbox nem worker: exceção permanente ao AD-004, só para ele. Se o envio falha, o cliente vê na hora "Não conseguimos enviar o código agora, tente em alguns minutos" (503 `EMAIL_UNAVAILABLE`) e o Sentry registra (AUTH-15).
+- **Reason**: Revisão do plano (R4): com a cota do Resend esgotada (AD-016), um código na fila nunca chegaria e o cliente não saberia por quê. Resposta do usuário em 2026-12-23: "Código sempre direto (Recomendado)". Substitui o "provisório" da T20.
+- **Trade-off**: O `otp/request` depende do provedor de e-mail estar no ar na hora; em troca, o cliente sabe na hora quando o código não vai chegar.
+- **Scope**: auth (T20, T39)
+- **Date**: 2026-12-23
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: `.specs/features/mvp`
-- **Phase / Task**: Fase 1 concluída quando o PR #14 (T9, CI) for mesclado. T3–T8, T67 e T68 já na `develop`; formato único de erro no PR #13.
-- **Completed**: T3, T4, T5, T6, T7, T8, T9, T67, T68 (T9 ainda sem merge)
+- **Phase / Task**: migração do plano do MVP para o formato novo da skill `tlc-spec-driven`, na branch `docs/migrar-plano-mvp` (ainda sem PR). Feitos: suposições Q1–Q18 respondidas, IDs em todos os critérios, Must never N1–N15, External behavior, Slices S1–S54, revisão a frio do design (R1–R18 resolvidos em `review.md`). `validate_spec` e `validate_tasks` passam.
+- **Completed**: T3–T20 e T67/T68 na `develop` (T19 = PR #25, T20 = PR #26)
 - **In-progress** (file:line): none
-- **Next step**: Fase 2 (regras puras), começando pela T12. Todo PR roda o CI (`.github/workflows/ci.yml`); o passo do `gen-api` entra na T48.
+- **Next step**: T21 (Sessões), depois do merge do PR da migração. Spec e tasks migradas aprovadas em 2026-12-24 (user: "eu aprovo, pode fazer o push e abrir o PR"). Marcador `@pytest.mark.req` em `backend/tests/req_marker.py`; toda task marca o teste que prova cada critério. Neste computador a skill `tlc-spec-driven` é a 4.1.0, cujo `check_proofs.py` não confere os IDs na saída; a cobertura por ID é conferida comparando a saída do `pytest -v` com a rastreabilidade da spec.
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: uma por task a partir da `develop`; PR para a `develop` (regras no `CLAUDE.md`)

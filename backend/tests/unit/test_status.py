@@ -6,6 +6,8 @@ import pytest
 
 from app.domain.status import AppointmentStatus, Event, InvalidTransition, transition
 
+pytestmark = pytest.mark.req("AGD-09")
+
 ALLOWED = {
     (AppointmentStatus.CONFIRMED, Event.COMPLETE): AppointmentStatus.COMPLETED,
     (AppointmentStatus.CONFIRMED, Event.CANCEL_BY_CLIENT): AppointmentStatus.CANCELED_BY_CLIENT,
