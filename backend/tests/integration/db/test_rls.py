@@ -4,6 +4,8 @@ import pytest
 from sqlalchemy.exc import DBAPIError
 from support import query
 
+pytestmark = pytest.mark.req("AUTH-08")
+
 SHOP_A = "aaaaaaaa-0000-0000-0000-000000000001"
 SHOP_B = "bbbbbbbb-0000-0000-0000-000000000002"
 
