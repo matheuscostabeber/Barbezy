@@ -43,6 +43,27 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 
 ---
 
+## Must never
+
+| # | Must never | Criterion |
+| --- | --- | --- |
+| N1 | Uma barbearia ver ou alterar dados de outra | AUTH-08, AUTH-09 |
+| N2 | Dois clientes no mesmo horário do mesmo barbeiro | AGD-05, NFR-01 |
+| N3 | Clique duplo criar dois agendamentos | AGD-11 |
+| N4 | Alguém entrar na conta de outro chutando código ou senha, ou reusando um código | AUTH-02, AUTH-03 |
+| N5 | Sessão revogada continuar entrando | AUTH-07 |
+| N6 | Dono entrar no painel sem TOTP | AUTH-05 |
+| N7 | Barbeiro ver faturamento, dados de outros barbeiros ou configurações | AUTH-10 |
+| N8 | Admin ver nome, e-mail ou telefone de cliente | AUTH-11, ADM-01 |
+| N9 | Agendamento cancelado por link adulterado ou depois do início | CAN-09, CAN-02 |
+| N10 | Lembrete para quem desativou, ou e-mail de marketing | NOT-04, NOT-07 |
+| N11 | E-mail ou telefone de cliente em log | NFR-08 |
+| N12 | Dados pessoais de conta excluída continuarem no sistema | LGPD-01 |
+| N13 | Perder a agenda sem backup restaurável | NFR-03, NFR-04 |
+| N14 | Link divulgado da barbearia quebrar ao trocar o slug | TEN-03 |
+
+---
+
 ## Assumptions & Open Questions
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
@@ -75,6 +96,7 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 - Q7 Feriados (bloqueios avulsos criados pelo dono; sem calendário automático): "Confirmo (Recomendado)" - criteria AGD-01, Edge Cases (bloqueio sobre agendamentos), Out of Scope
 - Q8 Cancelamento após o início (cliente recebe 409; o barbeiro marca concluído ou no-show): "Confirmo (Recomendado)" - criteria CAN-02, CAN-09
 - Q9 Efeito da suspensão (página pública mostra "Barbearia indisponível" e recusa novos agendamentos; agendamentos já marcados continuam; dono e barbeiros seguem no painel; reativar volta ao normal): "Página fora, painel aberto (Recomendado)" - criteria ADM-02
+- Q10 O que nunca pode acontecer (lista de 14 itens proposta): "Aprovo a lista (Recomendado)" - criteria AUTH-02, AUTH-03, AUTH-05, AUTH-07, AUTH-08, AUTH-09, AUTH-10, AUTH-11, ADM-01, AGD-05, AGD-11, NFR-01, CAN-02, CAN-09, NOT-04, NOT-07, NFR-03, NFR-04, NFR-08, LGPD-01, TEN-03 (Must never N1–N14)
 
 ## User Stories
 
@@ -86,16 +108,16 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 
 **Acceptance Criteria**:
 
-1. WHEN o dono conclui o onboarding (conta → 2FA → nome, slug, endereço, fuso e logo → primeiro serviço → jornada própria) THEN o sistema SHALL criar a barbearia com página pública ativa em `/{slug}`.
-2. IF o slug informado já existe, é reservado ou não casa `^[a-z0-9-]{3,40}$` THEN o sistema SHALL rejeitar com a mensagem "Endereço indisponível" sem criar a barbearia.
-3. WHEN o dono altera o slug THEN o sistema SHALL responder 301 do slug antigo para o novo por 12 meses.
-4. IF o dono tenta alterar o slug menos de 30 dias após a última alteração THEN o sistema SHALL rejeitar a alteração.
-5. WHEN o dono envia convite a um e-mail THEN o sistema SHALL enviar link de convite válido por 7 dias.
-6. IF um convite expirado ou já usado é aberto THEN o sistema SHALL exibir "Convite inválido" e não criar vínculo.
-7. WHEN o dono salva a jornada semanal de um barbeiro THEN o sistema SHALL rejeitar faixas sobrepostas.
-8. WHEN o dono personaliza logo, capa e cor de destaque THEN a página pública SHALL exibi-los no próximo carregamento.
-9. WHEN a URL `/{slug}` é requisitada THEN o sistema SHALL devolver HTML com `og:title` igual ao nome da barbearia e `og:image` igual à capa, ou ao logo quando não há capa.
-10. WHILE o usuário é membro de mais de uma barbearia o painel SHALL oferecer um seletor para alternar entre elas, cada uma com equipe, serviços e agenda próprios.
+1. **TEN-01** WHEN o dono conclui o onboarding (conta → 2FA → nome, slug, endereço, fuso e logo → primeiro serviço → jornada própria) THEN o sistema SHALL criar a barbearia com página pública ativa em `/{slug}`.
+2. **TEN-02** IF o slug informado já existe, é reservado ou não casa `^[a-z0-9-]{3,40}$` THEN o sistema SHALL rejeitar com a mensagem "Endereço indisponível" sem criar a barbearia.
+3. **TEN-03** WHEN o dono altera o slug THEN o sistema SHALL responder 301 do slug antigo para o novo por 12 meses.
+4. **TEN-04** IF o dono tenta alterar o slug menos de 30 dias após a última alteração THEN o sistema SHALL rejeitar a alteração.
+5. **TEN-05** WHEN o dono envia convite a um e-mail THEN o sistema SHALL enviar link de convite válido por 7 dias.
+6. **TEN-06** IF um convite expirado ou já usado é aberto THEN o sistema SHALL exibir "Convite inválido" e não criar vínculo.
+7. **TEN-07** WHEN o dono salva a jornada semanal de um barbeiro THEN o sistema SHALL rejeitar faixas sobrepostas.
+8. **TEN-08** WHEN o dono personaliza logo, capa e cor de destaque THEN a página pública SHALL exibi-los no próximo carregamento.
+9. **TEN-09** WHEN a URL `/{slug}` é requisitada THEN o sistema SHALL devolver HTML com `og:title` igual ao nome da barbearia e `og:image` igual à capa, ou ao logo quando não há capa.
+10. **TEN-10** WHILE o usuário é membro de mais de uma barbearia o painel SHALL oferecer um seletor para alternar entre elas, cada uma com equipe, serviços e agenda próprios.
 
 **Independent Test**: Criar barbearia, convidar barbeiro, cadastrar jornada e serviço, abrir `/{slug}` e ver o serviço listado; colar o link no WhatsApp e ver nome e imagem.
 
@@ -109,13 +131,13 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 
 **Acceptance Criteria**:
 
-1. WHEN o dono cria um serviço THEN o sistema SHALL exigir nome, duração múltipla de 15 min entre 15 e 240 min, preço ≥ R$ 0 e categoria em {Cabelo, Barba, Combo, Outros}.
-2. WHEN o dono define override de preço ou duração para um barbeiro THEN o sistema SHALL usar o override para agendamentos com aquele barbeiro.
-3. WHEN o dono desabilita um barbeiro para um serviço THEN o sistema SHALL excluir aquele barbeiro dos slots daquele serviço.
-4. WHEN um agendamento é criado THEN o sistema SHALL gravar preço e duração vigentes no agendamento (preço congelado).
-5. WHEN o dono altera o preço de um serviço THEN o sistema SHALL manter o preço dos agendamentos já criados.
-6. WHEN o dono desativa um serviço THEN o sistema SHALL removê-lo da página pública e manter seus agendamentos futuros.
-7. IF o dono tenta excluir um serviço com agendamentos THEN o sistema SHALL recusar e oferecer desativação.
+1. **SRV-01** WHEN o dono cria um serviço THEN o sistema SHALL exigir nome, duração múltipla de 15 min entre 15 e 240 min, preço ≥ R$ 0 e categoria em {Cabelo, Barba, Combo, Outros}.
+2. **SRV-02** WHEN o dono define override de preço ou duração para um barbeiro THEN o sistema SHALL usar o override para agendamentos com aquele barbeiro.
+3. **SRV-03** WHEN o dono desabilita um barbeiro para um serviço THEN o sistema SHALL excluir aquele barbeiro dos slots daquele serviço.
+4. **SRV-04** WHEN um agendamento é criado THEN o sistema SHALL gravar preço e duração vigentes no agendamento (preço congelado).
+5. **SRV-05** WHEN o dono altera o preço de um serviço THEN o sistema SHALL manter o preço dos agendamentos já criados.
+6. **SRV-06** WHEN o dono desativa um serviço THEN o sistema SHALL removê-lo da página pública e manter seus agendamentos futuros.
+7. **SRV-07** IF o dono tenta excluir um serviço com agendamentos THEN o sistema SHALL recusar e oferecer desativação.
 
 **Independent Test**: Criar serviço com override para um barbeiro, agendar com ele, mudar o preço base e conferir que o agendamento manteve o valor.
 
@@ -129,17 +151,17 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 
 **Acceptance Criteria**:
 
-1. The system SHALL calcular slots a partir da jornada e dos bloqueios do barbeiro menos agendamentos ocupantes, em grade de 15 minutos, no fuso da barbearia.
-2. The system SHALL oferecer apenas slots com início ≥ agora + antecedência mínima (padrão 2 h) e ≤ hoje + antecedência máxima (padrão 30 dias).
-3. WHEN o cliente agenda THEN o sistema SHALL exigir que ele escolha um barbeiro habilitado para o serviço, sem opção "qualquer um".
-4. WHEN a página pública lista um serviço THEN o sistema SHALL exibir o preço exato se todos os barbeiros habilitados cobram o mesmo, ou "a partir de" o menor preço entre eles se os preços diferem, e o preço do barbeiro escolhido antes da confirmação.
-5. The system SHALL garantir no banco que dois agendamentos ocupantes do mesmo barbeiro nunca se sobreponham no tempo.
-6. IF a criação falha por conflito de horário THEN o sistema SHALL responder 409 com a mensagem "Esse horário acabou de ser reservado" e até 3 slots livres mais próximos.
-7. WHEN o cliente confirma o agendamento THEN o sistema SHALL criá-lo em `CONFIRMADO` com forma "Pagar no local".
-8. IF o cliente não está autenticado ao confirmar THEN o sistema SHALL exigir login antes de criar o agendamento, preservando a seleção.
-9. The system SHALL permitir apenas as transições `CONFIRMADO→CONCLUIDO|CANCELADO_CLIENTE|CANCELADO_BARBEARIA|NO_SHOW`.
-10. IF uma transição fora da lista é solicitada THEN o sistema SHALL responder 409 e não alterar o agendamento.
-11. IF a mesma requisição de criação chega duas vezes com o mesmo `Idempotency-Key` THEN o sistema SHALL devolver o mesmo agendamento sem criar outro.
+1. **AGD-01** The system SHALL calcular slots a partir da jornada e dos bloqueios do barbeiro menos agendamentos ocupantes, em grade de 15 minutos, no fuso da barbearia.
+2. **AGD-02** The system SHALL oferecer apenas slots com início ≥ agora + antecedência mínima (padrão 2 h) e ≤ hoje + antecedência máxima (padrão 30 dias).
+3. **AGD-03** WHEN o cliente agenda THEN o sistema SHALL exigir que ele escolha um barbeiro habilitado para o serviço, sem opção "qualquer um".
+4. **AGD-04** WHEN a página pública lista um serviço THEN o sistema SHALL exibir o preço exato se todos os barbeiros habilitados cobram o mesmo, ou "a partir de" o menor preço entre eles se os preços diferem, e o preço do barbeiro escolhido antes da confirmação.
+5. **AGD-05** The system SHALL garantir no banco que dois agendamentos ocupantes do mesmo barbeiro nunca se sobreponham no tempo.
+6. **AGD-06** IF a criação falha por conflito de horário THEN o sistema SHALL responder 409 com a mensagem "Esse horário acabou de ser reservado" e até 3 slots livres mais próximos.
+7. **AGD-07** WHEN o cliente confirma o agendamento THEN o sistema SHALL criá-lo em `CONFIRMADO` com forma "Pagar no local".
+8. **AGD-08** IF o cliente não está autenticado ao confirmar THEN o sistema SHALL exigir login antes de criar o agendamento, preservando a seleção.
+9. **AGD-09** The system SHALL permitir apenas as transições `CONFIRMADO→CONCLUIDO|CANCELADO_CLIENTE|CANCELADO_BARBEARIA|NO_SHOW`.
+10. **AGD-10** IF uma transição fora da lista é solicitada THEN o sistema SHALL responder 409 e não alterar o agendamento.
+11. **AGD-11** IF a mesma requisição de criação chega duas vezes com o mesmo `Idempotency-Key` THEN o sistema SHALL devolver o mesmo agendamento sem criar outro.
 
 **Independent Test**: Duas abas agendando o mesmo slot ao mesmo tempo → uma confirma, a outra recebe 409 com sugestões.
 
@@ -153,15 +175,15 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 
 **Acceptance Criteria**:
 
-1. WHEN o cliente cancela um agendamento antes do início THEN o sistema SHALL movê-lo para `CANCELADO_CLIENTE` sem cobrança.
-2. IF o cliente tenta cancelar depois do início THEN o sistema SHALL responder 409 e não alterar o agendamento.
-3. WHEN a barbearia cancela um agendamento THEN o sistema SHALL movê-lo para `CANCELADO_BARBEARIA`.
-4. WHEN o cliente remarca com antecedência ≥ janela (padrão 4 h) THEN o sistema SHALL mover o agendamento para o novo slot.
-5. IF o cliente tenta remarcar com antecedência < janela THEN o sistema SHALL recusar a remarcação.
-6. WHEN o barbeiro marca no-show até 24 h após o início THEN o sistema SHALL mover o agendamento para `NO_SHOW`.
-7. IF o barbeiro tenta marcar no-show antes do início ou mais de 24 h após o início THEN o sistema SHALL recusar.
-8. WHEN o cliente abre o link de cancelamento do e-mail antes do início do atendimento THEN o sistema SHALL permitir cancelar sem login.
-9. IF o link de cancelamento é aberto após o início do atendimento ou tem assinatura inválida THEN o sistema SHALL exibir "Link expirado".
+1. **CAN-01** WHEN o cliente cancela um agendamento antes do início THEN o sistema SHALL movê-lo para `CANCELADO_CLIENTE` sem cobrança.
+2. **CAN-02** IF o cliente tenta cancelar depois do início THEN o sistema SHALL responder 409 e não alterar o agendamento.
+3. **CAN-03** WHEN a barbearia cancela um agendamento THEN o sistema SHALL movê-lo para `CANCELADO_BARBEARIA`.
+4. **CAN-04** WHEN o cliente remarca com antecedência ≥ janela (padrão 4 h) THEN o sistema SHALL mover o agendamento para o novo slot.
+5. **CAN-05** IF o cliente tenta remarcar com antecedência < janela THEN o sistema SHALL recusar a remarcação.
+6. **CAN-06** WHEN o barbeiro marca no-show até 24 h após o início THEN o sistema SHALL mover o agendamento para `NO_SHOW`.
+7. **CAN-07** IF o barbeiro tenta marcar no-show antes do início ou mais de 24 h após o início THEN o sistema SHALL recusar.
+8. **CAN-08** WHEN o cliente abre o link de cancelamento do e-mail antes do início do atendimento THEN o sistema SHALL permitir cancelar sem login.
+9. **CAN-09** IF o link de cancelamento é aberto após o início do atendimento ou tem assinatura inválida THEN o sistema SHALL exibir "Link expirado".
 
 **Independent Test**: Agendar para daqui a 5 h, remarcar (aceito); agendar para daqui a 3 h, remarcar (recusado); cancelar pelo link do e-mail sem login.
 
@@ -175,19 +197,19 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 
 **Acceptance Criteria**:
 
-1. WHEN o cliente solicita código por e-mail THEN o sistema SHALL enviar OTP de 6 dígitos válido por 10 minutos.
-2. IF um identificador ou IP excede 5 tentativas de login/OTP em 15 minutos THEN o sistema SHALL responder 429 até o fim da janela.
-3. WHEN o OTP é usado com sucesso THEN o sistema SHALL invalidá-lo para qualquer uso posterior.
-4. WHEN um dono faz login sem 2FA configurado THEN o sistema SHALL exigir configuração de TOTP antes de acessar o painel.
-5. WHILE o usuário tem papel de dono o sistema SHALL exigir TOTP válido em todo login.
-6. WHEN o login conclui THEN o sistema SHALL criar uma sessão no banco e devolver cookie httpOnly, `Secure`, `SameSite=Lax`, com validade de 30 dias.
-7. WHEN o usuário revoga uma sessão no painel THEN o sistema SHALL responder 401 a requisições com o cookie daquela sessão.
-8. The system SHALL filtrar toda leitura e escrita de dados de tenant pela barbearia do contexto, com RLS no Postgres como segunda barreira.
-9. IF um usuário acessa recurso de outra barbearia THEN o sistema SHALL responder 404.
-10. WHILE o usuário é barbeiro o sistema SHALL negar acesso ao faturamento da casa, a dados de outros barbeiros e às configurações.
-11. The admin da plataforma SHALL ter acesso negado a dados pessoais de clientes.
-12. WHEN o usuário entra com Google THEN o sistema SHALL vincular a identidade Google à conta com o mesmo e-mail verificado, ou criar uma conta nova quando não existir.
-13. WHEN o dono ou barbeiro entra com e-mail e senha corretos THEN o sistema SHALL autenticá-lo comparando com o hash argon2id armazenado.
+1. **AUTH-01** WHEN o cliente solicita código por e-mail THEN o sistema SHALL enviar OTP de 6 dígitos válido por 10 minutos.
+2. **AUTH-02** IF um identificador ou IP excede 5 tentativas de login/OTP em 15 minutos THEN o sistema SHALL responder 429 até o fim da janela.
+3. **AUTH-03** WHEN o OTP é usado com sucesso THEN o sistema SHALL invalidá-lo para qualquer uso posterior.
+4. **AUTH-04** WHEN um dono faz login sem 2FA configurado THEN o sistema SHALL exigir configuração de TOTP antes de acessar o painel.
+5. **AUTH-05** WHILE o usuário tem papel de dono o sistema SHALL exigir TOTP válido em todo login.
+6. **AUTH-06** WHEN o login conclui THEN o sistema SHALL criar uma sessão no banco e devolver cookie httpOnly, `Secure`, `SameSite=Lax`, com validade de 30 dias.
+7. **AUTH-07** WHEN o usuário revoga uma sessão no painel THEN o sistema SHALL responder 401 a requisições com o cookie daquela sessão.
+8. **AUTH-08** The system SHALL filtrar toda leitura e escrita de dados de tenant pela barbearia do contexto, com RLS no Postgres como segunda barreira.
+9. **AUTH-09** IF um usuário acessa recurso de outra barbearia THEN o sistema SHALL responder 404.
+10. **AUTH-10** WHILE o usuário é barbeiro o sistema SHALL negar acesso ao faturamento da casa, a dados de outros barbeiros e às configurações.
+11. **AUTH-11** The admin da plataforma SHALL ter acesso negado a dados pessoais de clientes.
+12. **AUTH-12** WHEN o usuário entra com Google THEN o sistema SHALL vincular a identidade Google à conta com o mesmo e-mail verificado, ou criar uma conta nova quando não existir.
+13. **AUTH-13** WHEN o dono ou barbeiro entra com e-mail e senha corretos THEN o sistema SHALL autenticá-lo comparando com o hash argon2id armazenado.
 
 **Independent Test**: Dono da barbearia A tenta GET de agendamento da barbearia B → 404; consulta direta no banco com o role da aplicação e `barbearia_id` de A não retorna linhas de B.
 
@@ -201,13 +223,13 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 
 **Acceptance Criteria**:
 
-1. WHEN um agendamento é criado em `CONFIRMADO` THEN o sistema SHALL enviar e-mail de confirmação ao cliente com link de cancelamento.
-2. WHEN faltam 24 horas e 2 horas para um agendamento `CONFIRMADO` THEN o sistema SHALL enviar lembrete por e-mail.
-3. WHEN um agendamento é cancelado ou remarcado THEN o sistema SHALL enviar e-mail ao cliente e ao barbeiro.
-4. IF o cliente desativou lembretes pelo link do e-mail THEN o sistema SHALL suspender lembretes e manter confirmações e cancelamentos.
-5. IF o envio de uma notificação falha THEN o sistema SHALL tentar novamente até 3 vezes com backoff e registrar a falha sem alterar o agendamento.
-6. WHEN um agendamento é criado, cancelado ou alterado THEN o painel do barbeiro e do dono SHALL refletir a mudança sem recarregar a página em até 30 segundos.
-7. The system SHALL não enviar mensagens de marketing.
+1. **NOT-01** WHEN um agendamento é criado em `CONFIRMADO` THEN o sistema SHALL enviar e-mail de confirmação ao cliente com link de cancelamento.
+2. **NOT-02** WHEN faltam 24 horas e 2 horas para um agendamento `CONFIRMADO` THEN o sistema SHALL enviar lembrete por e-mail.
+3. **NOT-03** WHEN um agendamento é cancelado ou remarcado THEN o sistema SHALL enviar e-mail ao cliente e ao barbeiro.
+4. **NOT-04** IF o cliente desativou lembretes pelo link do e-mail THEN o sistema SHALL suspender lembretes e manter confirmações e cancelamentos.
+5. **NOT-05** IF o envio de uma notificação falha THEN o sistema SHALL tentar novamente até 3 vezes com backoff e registrar a falha sem alterar o agendamento.
+6. **NOT-06** WHEN um agendamento é criado, cancelado ou alterado THEN o painel do barbeiro e do dono SHALL refletir a mudança sem recarregar a página em até 30 segundos.
+7. **NOT-07** The system SHALL não enviar mensagens de marketing.
 
 **Independent Test**: Criar agendamento para daqui a 25 h e avançar o relógio da fila → lembretes de 24 h e 2 h disparam uma vez cada.
 
@@ -221,11 +243,11 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 
 **Acceptance Criteria**:
 
-1. WHEN o dono abre o resumo de um mês THEN o sistema SHALL exibir a contagem de agendamentos por status no mês, no fuso da barbearia.
-2. The system SHALL calcular o faturamento do mês como a soma do preço congelado dos agendamentos `CONCLUIDO`.
-3. The system SHALL calcular a taxa de no-show como `NO_SHOW / (CONCLUIDO + NO_SHOW)` no mês.
-4. WHEN o barbeiro marca `CONCLUIDO` um agendamento THEN o sistema SHALL exigir a forma de pagamento em {dinheiro, pix, cartão}.
-5. WHILE o usuário é barbeiro o sistema SHALL exibir apenas os próprios atendimentos no resumo.
+1. **REL-01** WHEN o dono abre o resumo de um mês THEN o sistema SHALL exibir a contagem de agendamentos por status no mês, no fuso da barbearia.
+2. **REL-02** The system SHALL calcular o faturamento do mês como a soma do preço congelado dos agendamentos `CONCLUIDO`.
+3. **REL-03** The system SHALL calcular a taxa de no-show como `NO_SHOW / (CONCLUIDO + NO_SHOW)` no mês.
+4. **REL-04** WHEN o barbeiro marca `CONCLUIDO` um agendamento THEN o sistema SHALL exigir a forma de pagamento em {dinheiro, pix, cartão}.
+5. **REL-05** WHILE o usuário é barbeiro o sistema SHALL exibir apenas os próprios atendimentos no resumo.
 
 **Independent Test**: Seed com 10 concluídos (R$ 50) e 2 no-shows → faturamento R$ 500,00 e taxa de no-show 16,7%.
 
@@ -239,12 +261,12 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 
 **Acceptance Criteria**:
 
-1. WHEN o cliente solicita exclusão de conta e confirma por OTP THEN o sistema SHALL cancelar agendamentos futuros e anonimizar os dados pessoais em até 15 dias.
-2. The system SHALL manter agendamentos passados de contas excluídas com cliente exibido como "Cliente removido".
-3. WHEN o cliente solicita exportação THEN o sistema SHALL enviar por e-mail, em até 24 horas, um JSON com conta e agendamentos.
-4. The system SHALL reter registros de atendimento por 5 anos e logs de acesso por 6 meses, apagando o que passar do prazo.
-5. The system SHALL registrar em audit log mudanças de preço, papel, exportações e exclusões, com autor e data.
-6. The system SHALL não coletar CPF, data de nascimento ou endereço do cliente.
+1. **LGPD-01** WHEN o cliente solicita exclusão de conta e confirma por OTP THEN o sistema SHALL cancelar agendamentos futuros e anonimizar os dados pessoais em até 15 dias.
+2. **LGPD-02** The system SHALL manter agendamentos passados de contas excluídas com cliente exibido como "Cliente removido".
+3. **LGPD-03** WHEN o cliente solicita exportação THEN o sistema SHALL enviar por e-mail, em até 24 horas, um JSON com conta e agendamentos.
+4. **LGPD-04** The system SHALL reter registros de atendimento por 5 anos e logs de acesso por 6 meses, apagando o que passar do prazo.
+5. **LGPD-05** The system SHALL registrar em audit log mudanças de preço, papel, exportações e exclusões, com autor e data.
+6. **LGPD-06** The system SHALL não coletar CPF, data de nascimento ou endereço do cliente.
 
 **Independent Test**: Cliente com 1 agendamento passado e 1 futuro exclui a conta → futuro cancelado, passado aparece como "Cliente removido", e-mail sem PII após o job de anonimização.
 
@@ -258,9 +280,9 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 
 **Acceptance Criteria**:
 
-1. WHEN o admin lista ou busca barbearias por nome ou slug THEN o sistema SHALL mostrar nome, slug, situação (ativa ou suspensa), data de criação e contagens de membros e agendamentos, sem dados pessoais de clientes.
-2. WHILE uma barbearia está suspensa o sistema SHALL mostrar "Barbearia indisponível" em `/{slug}` e recusar novos agendamentos, mantendo os agendamentos já marcados e o acesso de dono e barbeiros ao painel; WHEN o admin reativa a barbearia THEN a página pública SHALL voltar a aceitar agendamentos.
-3. WHEN o admin abre o registro de auditoria THEN o sistema SHALL listar as entradas do audit log (LGPD-05) e as suspensões e reativações, com autor e data.
+1. **ADM-01** WHEN o admin lista ou busca barbearias por nome ou slug THEN o sistema SHALL mostrar nome, slug, situação (ativa ou suspensa), data de criação e contagens de membros e agendamentos, sem dados pessoais de clientes.
+2. **ADM-02** WHILE uma barbearia está suspensa o sistema SHALL mostrar "Barbearia indisponível" em `/{slug}` e recusar novos agendamentos, mantendo os agendamentos já marcados e o acesso de dono e barbeiros ao painel; WHEN o admin reativa a barbearia THEN a página pública SHALL voltar a aceitar agendamentos.
+3. **ADM-03** WHEN o admin abre o registro de auditoria THEN o sistema SHALL listar as entradas do audit log (LGPD-05) e as suspensões e reativações, com autor e data.
 
 **Independent Test**: Admin busca uma barbearia pelo slug, suspende, confere o efeito, reativa e vê as duas ações no registro de auditoria.
 
@@ -274,15 +296,15 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 
 **Acceptance Criteria**:
 
-1. WHEN 20 requisições simultâneas tentam o mesmo slot THEN o sistema SHALL confirmar exatamente 1 e responder 409 às demais.
-2. WHEN um agendamento ou bloqueio altera a agenda de um barbeiro em um dia THEN o sistema SHALL invalidar o cache de slots daquele barbeiro e dia.
-3. WHEN o job diário de backup roda THEN o sistema SHALL enviar o dump do banco para um storage fora da VPS.
-4. WHEN o script de restauração roda sobre o último backup THEN o sistema SHALL restaurar o banco num container limpo e passar o smoke test.
-5. IF a API lança uma exceção não tratada THEN o sistema SHALL responder 500 sem detalhes internos e registrar o erro no Sentry.
-6. WHILE o Sentry está configurado (`SENTRY_DSN` definido) THE sistema SHALL enviar ao Sentry o trace de 10% das requisições da API (`traces_sample_rate` = 0.1).
-7. WHEN a API escreve um log THEN o sistema SHALL escrever uma linha JSON no stdout com horário, nível, origem e mensagem.
-8. IF um log contém um e-mail ou um telefone THEN o sistema SHALL trocá-lo por `[removido]` antes de escrever; os logs identificam pessoas e registros só por ID.
-9. WHEN o `/api/health` de produção deixa de responder 200 THEN o monitor externo (UptimeRobot) SHALL avisar o dono por e-mail.
+1. **NFR-01** WHEN 20 requisições simultâneas tentam o mesmo slot THEN o sistema SHALL confirmar exatamente 1 e responder 409 às demais.
+2. **NFR-02** WHEN um agendamento ou bloqueio altera a agenda de um barbeiro em um dia THEN o sistema SHALL invalidar o cache de slots daquele barbeiro e dia.
+3. **NFR-03** WHEN o job diário de backup roda THEN o sistema SHALL enviar o dump do banco para um storage fora da VPS.
+4. **NFR-04** WHEN o script de restauração roda sobre o último backup THEN o sistema SHALL restaurar o banco num container limpo e passar o smoke test.
+5. **NFR-05** IF a API lança uma exceção não tratada THEN o sistema SHALL responder 500 sem detalhes internos e registrar o erro no Sentry.
+6. **NFR-06** WHILE o Sentry está configurado (`SENTRY_DSN` definido) THE sistema SHALL enviar ao Sentry o trace de 10% das requisições da API (`traces_sample_rate` = 0.1).
+7. **NFR-07** WHEN a API escreve um log THEN o sistema SHALL escrever uma linha JSON no stdout com horário, nível, origem e mensagem.
+8. **NFR-08** IF um log contém um e-mail ou um telefone THEN o sistema SHALL trocá-lo por `[removido]` antes de escrever; os logs identificam pessoas e registros só por ID.
+9. **NFR-09** WHEN o `/api/health` de produção deixa de responder 200 THEN o monitor externo (UptimeRobot) SHALL avisar o dono por e-mail.
 
 **Independent Test**: Rodar o cenário k6 `contention.js` → 1 sucesso, 19 × 409, zero duplicados no banco.
 
@@ -296,23 +318,23 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 
 **Acceptance Criteria**:
 
-1. WHEN o dono clica "Conectar Stripe" THEN o sistema SHALL criar conta Connect Express e redirecionar ao onboarding hospedado pelo Stripe.
-2. WHILE a conta conectada não tem `charges_enabled` o sistema SHALL manter a barbearia no modo "Só no local".
-3. WHERE a barbearia está no modo "Cliente escolhe" the system SHALL exibir as formas "Pagar agora" (pré-selecionada) e "Pagar no local" antes da confirmação.
-4. WHEN o cliente confirma com a forma "Pagar agora" THEN o sistema SHALL criar o agendamento em `PENDENTE_PAGAMENTO` com expiração em 10 minutos.
-5. WHILE o agendamento está em `PENDENTE_PAGAMENTO` o sistema SHALL tratá-lo como ocupante do horário.
-6. WHEN a expiração de um `PENDENTE_PAGAMENTO` é atingida sem pagamento THEN o sistema SHALL movê-lo para `EXPIRADO` e liberar o horário.
-7. WHEN o webhook de pagamento bem-sucedido chega para um agendamento `PENDENTE_PAGAMENTO` THEN o sistema SHALL movê-lo para `CONFIRMADO`.
-8. IF o webhook de pagamento bem-sucedido chega para um agendamento `EXPIRADO` THEN o sistema SHALL emitir reembolso integral e notificar o cliente.
-9. The system SHALL processar cada evento de webhook no máximo uma vez, identificado pelo id do evento.
-10. IF a assinatura do webhook é inválida THEN o sistema SHALL responder 400 e não processar o evento.
-11. The system SHALL nunca receber, armazenar ou registrar em log dados de cartão.
-12. WHEN o cliente cancela um agendamento pago online com antecedência ≥ janela THEN o sistema SHALL emitir reembolso integral.
-13. WHEN o cliente cancela um agendamento pago online com antecedência < janela THEN o sistema SHALL cancelar sem reembolso.
-14. WHEN a barbearia cancela um agendamento pago online THEN o sistema SHALL emitir reembolso integral.
-15. WHEN um cliente com 2 `NO_SHOW` nos últimos 90 dias agenda numa barbearia "Cliente escolhe" THEN o sistema SHALL oferecer apenas "Pagar agora".
-16. WHERE pagamento online está habilitado o sistema SHALL rejeitar preço de serviço menor que R$ 5,00.
-17. WHERE a flag Pix está ligada e a conta conectada tem a capability Pix ativa o sistema SHALL oferecer Pix.
+1. **PAG-01** WHEN o dono clica "Conectar Stripe" THEN o sistema SHALL criar conta Connect Express e redirecionar ao onboarding hospedado pelo Stripe.
+2. **PAG-02** WHILE a conta conectada não tem `charges_enabled` o sistema SHALL manter a barbearia no modo "Só no local".
+3. **PAG-03** WHERE a barbearia está no modo "Cliente escolhe" the system SHALL exibir as formas "Pagar agora" (pré-selecionada) e "Pagar no local" antes da confirmação.
+4. **PAG-04** WHEN o cliente confirma com a forma "Pagar agora" THEN o sistema SHALL criar o agendamento em `PENDENTE_PAGAMENTO` com expiração em 10 minutos.
+5. **PAG-05** WHILE o agendamento está em `PENDENTE_PAGAMENTO` o sistema SHALL tratá-lo como ocupante do horário.
+6. **PAG-06** WHEN a expiração de um `PENDENTE_PAGAMENTO` é atingida sem pagamento THEN o sistema SHALL movê-lo para `EXPIRADO` e liberar o horário.
+7. **PAG-07** WHEN o webhook de pagamento bem-sucedido chega para um agendamento `PENDENTE_PAGAMENTO` THEN o sistema SHALL movê-lo para `CONFIRMADO`.
+8. **PAG-08** IF o webhook de pagamento bem-sucedido chega para um agendamento `EXPIRADO` THEN o sistema SHALL emitir reembolso integral e notificar o cliente.
+9. **PAG-09** The system SHALL processar cada evento de webhook no máximo uma vez, identificado pelo id do evento.
+10. **PAG-10** IF a assinatura do webhook é inválida THEN o sistema SHALL responder 400 e não processar o evento.
+11. **PAG-11** The system SHALL nunca receber, armazenar ou registrar em log dados de cartão.
+12. **PAG-12** WHEN o cliente cancela um agendamento pago online com antecedência ≥ janela THEN o sistema SHALL emitir reembolso integral.
+13. **PAG-13** WHEN o cliente cancela um agendamento pago online com antecedência < janela THEN o sistema SHALL cancelar sem reembolso.
+14. **PAG-14** WHEN a barbearia cancela um agendamento pago online THEN o sistema SHALL emitir reembolso integral.
+15. **PAG-15** WHEN um cliente com 2 `NO_SHOW` nos últimos 90 dias agenda numa barbearia "Cliente escolhe" THEN o sistema SHALL oferecer apenas "Pagar agora".
+16. **PAG-16** WHERE pagamento online está habilitado o sistema SHALL rejeitar preço de serviço menor que R$ 5,00.
+17. **PAG-17** WHERE a flag Pix está ligada e a conta conectada tem a capability Pix ativa o sistema SHALL oferecer Pix.
 
 **Independent Test**: Em modo teste do Stripe, agendar com cartão de teste → webhook confirma → `CONFIRMADO`; reenviar o mesmo evento → nenhum efeito.
 
@@ -326,17 +348,17 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 
 **Acceptance Criteria**:
 
-1. WHEN o dono assina Pro ou Plus na web THEN o sistema SHALL criar assinatura no Stripe Billing e aplicar o plano ao receber o webhook de assinatura ativa.
-2. WHILE a barbearia está no plano Free o sistema SHALL impedir mais de 1 barbeiro ativo.
-3. WHILE a barbearia está no plano Pro o sistema SHALL impedir mais de 5 barbeiros ativos.
-4. WHEN a contagem mensal de uma barbearia Free atinge 16 THEN o sistema SHALL notificar o dono (80%).
-5. WHEN a contagem mensal de uma barbearia Free atinge 20 THEN o sistema SHALL notificar o dono e ocultar os slots do mês com "Agenda indisponível online".
-6. IF a barbearia Free já tem 20 agendamentos no mês THEN o sistema SHALL recusar novos agendamentos com 403 e manter os existentes.
-7. WHEN uma cobrança de assinatura falha THEN o sistema SHALL marcar a barbearia em carência por 7 dias e exibir banner ao dono.
-8. WHEN a carência termina sem pagamento THEN o sistema SHALL rebaixar a barbearia para Free.
-9. WHEN uma barbearia é rebaixada com mais barbeiros ativos que o limite THEN o sistema SHALL pedir ao dono que escolha quais permanecem ativos.
-10. IF o dono não escolhe em 48 horas THEN o sistema SHALL manter ativo o barbeiro com mais agendamentos nos últimos 30 dias.
-11. WHILE a barbearia está no plano Free a página pública SHALL exibir o selo da plataforma.
+1. **PLN-01** WHEN o dono assina Pro ou Plus na web THEN o sistema SHALL criar assinatura no Stripe Billing e aplicar o plano ao receber o webhook de assinatura ativa.
+2. **PLN-02** WHILE a barbearia está no plano Free o sistema SHALL impedir mais de 1 barbeiro ativo.
+3. **PLN-03** WHILE a barbearia está no plano Pro o sistema SHALL impedir mais de 5 barbeiros ativos.
+4. **PLN-04** WHEN a contagem mensal de uma barbearia Free atinge 16 THEN o sistema SHALL notificar o dono (80%).
+5. **PLN-05** WHEN a contagem mensal de uma barbearia Free atinge 20 THEN o sistema SHALL notificar o dono e ocultar os slots do mês com "Agenda indisponível online".
+6. **PLN-06** IF a barbearia Free já tem 20 agendamentos no mês THEN o sistema SHALL recusar novos agendamentos com 403 e manter os existentes.
+7. **PLN-07** WHEN uma cobrança de assinatura falha THEN o sistema SHALL marcar a barbearia em carência por 7 dias e exibir banner ao dono.
+8. **PLN-08** WHEN a carência termina sem pagamento THEN o sistema SHALL rebaixar a barbearia para Free.
+9. **PLN-09** WHEN uma barbearia é rebaixada com mais barbeiros ativos que o limite THEN o sistema SHALL pedir ao dono que escolha quais permanecem ativos.
+10. **PLN-10** IF o dono não escolhe em 48 horas THEN o sistema SHALL manter ativo o barbeiro com mais agendamentos nos últimos 30 dias.
+11. **PLN-11** WHILE a barbearia está no plano Free a página pública SHALL exibir o selo da plataforma.
 
 **Independent Test**: Barbearia Pro com 3 barbeiros; simular falha de cobrança e avançar 7 dias → Free; após 48 h sem escolha, só o barbeiro mais ocupado fica ativo.
 
@@ -350,10 +372,10 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 
 **Acceptance Criteria**:
 
-1. WHEN o cliente solicita código por WhatsApp THEN o sistema SHALL enviar OTP de 6 dígitos pelo template `auth_code`.
-2. IF o envio por WhatsApp falha THEN o sistema SHALL oferecer "Receber por e-mail" na mesma tela.
-3. WHEN faltam 24 horas e 2 horas para um agendamento `CONFIRMADO` de cliente com canal WhatsApp THEN o sistema SHALL enviar lembrete por WhatsApp.
-4. IF o cliente respondeu "SAIR" no WhatsApp THEN o sistema SHALL suspender lembretes e manter confirmações.
+1. **WPP-01** WHEN o cliente solicita código por WhatsApp THEN o sistema SHALL enviar OTP de 6 dígitos pelo template `auth_code`.
+2. **WPP-02** IF o envio por WhatsApp falha THEN o sistema SHALL oferecer "Receber por e-mail" na mesma tela.
+3. **WPP-03** WHEN faltam 24 horas e 2 horas para um agendamento `CONFIRMADO` de cliente com canal WhatsApp THEN o sistema SHALL enviar lembrete por WhatsApp.
+4. **WPP-04** IF o cliente respondeu "SAIR" no WhatsApp THEN o sistema SHALL suspender lembretes e manter confirmações.
 
 **Independent Test**: Com número de teste da Meta, pedir OTP por WhatsApp e entrar.
 
@@ -367,10 +389,10 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 
 **Acceptance Criteria**:
 
-1. WHERE o app iOS oferece login com Google o app SHALL oferecer Sign in with Apple.
-2. WHERE o app está instalado com permissão de push o sistema SHALL enviar push ao barbeiro para novo agendamento e cancelamento.
-3. The app mobile SHALL oferecer exclusão de conta sem sair do app.
-4. The app mobile SHALL não oferecer compra ou troca de plano.
+1. **APP-01** WHERE o app iOS oferece login com Google o app SHALL oferecer Sign in with Apple.
+2. **APP-02** WHERE o app está instalado com permissão de push o sistema SHALL enviar push ao barbeiro para novo agendamento e cancelamento.
+3. **APP-03** The app mobile SHALL oferecer exclusão de conta sem sair do app.
+4. **APP-04** The app mobile SHALL não oferecer compra ou troca de plano.
 
 **Independent Test**: Build de preview instalada; barbeiro recebe push ao criar agendamento pela web.
 
@@ -384,11 +406,11 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 
 **Acceptance Criteria**:
 
-1. The system SHALL calcular ocupação por barbeiro como minutos ocupados por `CONFIRMADO`/`CONCLUIDO` sobre minutos da jornada no período.
-2. The system SHALL calcular comissão do barbeiro como percentual configurado × soma do preço congelado dos seus `CONCLUIDO` no período.
-3. WHERE a barbearia está no plano Plus o sistema SHALL permitir exportar o relatório em CSV.
-4. WHEN uma barbearia encerra a conta THEN o sistema SHALL desativar a página pública imediatamente e anonimizar dados não financeiros após 90 dias.
-5. WHILE o sistema recebe 2.000 usuários simultâneos no cenário k6 de referência a consulta de slots SHALL manter p95 < 300 ms.
+1. **RPT-01** The system SHALL calcular ocupação por barbeiro como minutos ocupados por `CONFIRMADO`/`CONCLUIDO` sobre minutos da jornada no período.
+2. **RPT-02** The system SHALL calcular comissão do barbeiro como percentual configurado × soma do preço congelado dos seus `CONCLUIDO` no período.
+3. **RPT-03** WHERE a barbearia está no plano Plus o sistema SHALL permitir exportar o relatório em CSV.
+4. **RPT-04** WHEN uma barbearia encerra a conta THEN o sistema SHALL desativar a página pública imediatamente e anonimizar dados não financeiros após 90 dias.
+5. **RPT-05** WHILE o sistema recebe 2.000 usuários simultâneos no cenário k6 de referência a consulta de slots SHALL manter p95 < 300 ms.
 
 **Independent Test**: Seed com 10 concluídos (R$ 50) para barbeiro com 40% → comissão R$ 200,00.
 
