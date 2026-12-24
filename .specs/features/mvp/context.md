@@ -156,3 +156,5 @@ Registrados na seção Assumptions & Open Questions da spec: fuso horário, múl
 - Marketing (WhatsApp/e-mail) com consentimento.
 - App white-label por barbearia.
 - Múltiplos serviços por agendamento.
+- **Lista de espera (registrada em 2026-12-23):** quando um agendamento é cancelado, o sistema oferece o horário a quem está na lista de espera daquele barbeiro, serviço e período. Regra fixa em código (job disparado pelo cancelamento), sem IA. Decisões em aberto: marcar direto ou oferecer com prazo de confirmação; avisar um por vez ou todos de uma vez; canal do aviso (e-mail é lento para vaga em cima da hora; melhor com WhatsApp ou push da fase 2).
+- **Resumo mensal com análise por IA (registrada em 2026-12-23):** o código calcula os números do resumo mensal e uma chamada simples à IA escreve a análise em linguagem natural (ex.: horários ociosos, clientes que não voltam). A IA só redige; nenhum número vem dela. Pode rodar pela Batch API, uma vez por mês. Antes de implementar: incluir os dados enviados ao fornecedor de IA na política de privacidade (LGPD) e definir se entra em todos os planos ou só nos pagos.
