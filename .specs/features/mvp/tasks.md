@@ -350,14 +350,14 @@ T21 -> T24
 **Gate**: full
 
 #### T23: Login com Google
-**What**: Fluxo OIDC com Authlib; vincula por e-mail verificado ou cria conta.
+**What**: Fluxo OIDC com Authlib; acha a conta pelo `sub`, vincula por e-mail só quando é `@gmail.com` ou traz `hd`, pede OTP antes de vincular nos outros casos, ou cria conta.
 **Where**: `backend/app/modules/auth/google.py`
 **Depends on**: T21
-**Requirement**: AUTH-12
+**Requirement**: AUTH-12, AUTH-14
 **Quem escreve**: Claude (explicando)
 **Você aprende**: OAuth em linguagem simples (redirect, code, token), por que só e-mail verificado.
 **Done when**:
-- [ ] Com o Google simulado: conta existente vinculada; conta nova criada; e-mail não verificado recusado
+- [ ] Com o Google simulado: conta `@gmail.com` existente vinculada; conta de outro provedor só vinculada após OTP; conta nova criada; e-mail não verificado recusado
 **Tests**: integration
 **Gate**: full
 

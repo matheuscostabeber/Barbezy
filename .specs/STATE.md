@@ -122,6 +122,14 @@
 - **Date**: 2026-12-21
 - **Status**: active
 
+### AD-016
+- **Decision**: O MVP lança no plano grátis do Resend (100 e-mails/dia, 3.000/mês). Quando o envio passar de ~70 e-mails/dia, assinar o plano pago, que tira o limite diário. E-mail recusado por cota entra nas 3 tentativas da NOT-05 e gera alerta no Sentry.
+- **Reason**: Resposta do usuário em 2026-12-23: "Grátis no início, plano pago ao crescer (Recomendado)". Cada agendamento gasta 3 e-mails (confirmação e lembretes de 24 h e 2 h); o plano grátis cabe uns 30 agendamentos por dia na plataforma inteira.
+- **Trade-off**: Sem custo no lançamento; acima da cota, e-mails ficam retidos até o dia seguinte ou até a troca de plano, e a troca depende de alguém acompanhar o volume.
+- **Scope**: notificações (T39), rollout
+- **Date**: 2026-12-23
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: `.specs/features/mvp`

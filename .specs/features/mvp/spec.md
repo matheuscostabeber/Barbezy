@@ -61,6 +61,28 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 | N12 | Dados pessoais de conta excluída continuarem no sistema | LGPD-01 |
 | N13 | Perder a agenda sem backup restaurável | NFR-03, NFR-04 |
 | N14 | Link divulgado da barbearia quebrar ao trocar o slug | TEN-03 |
+| N15 | Alguém tomar a conta de outro pelo login com Google, usando um e-mail que não é mais dele | AUTH-12, AUTH-14 |
+
+---
+
+## External behavior
+
+| Behavior relied on | Verified by | Evidence |
+| --- | --- | --- |
+| Resend aceita até 10 requisições/s por time, somadas entre todas as chaves de API; acima disso responde 429 com `retry-after` | doc | 2026-12-23 https://resend.com/docs/api-reference/rate-limit |
+| Plano grátis do Resend: 3.000 e-mails/mês e 100 e-mails/dia (zera à meia-noite UTC); acima, 429 `daily_quota_exceeded` ou `monthly_quota_exceeded` | doc | 2026-12-23 https://resend.com/pricing e https://resend.com/docs/api-reference/rate-limit |
+| `Idempotency-Key` no envio do Resend fica guardada 24 h: a mesma chave com o mesmo conteúdo devolve a mesma resposta sem reenviar; com conteúdo diferente, 409 `invalid_idempotent_request` | doc | 2026-12-23 https://resend.com/docs/dashboard/emails/idempotency-keys |
+| Sem domínio verificado, o Resend só envia para o e-mail do dono da conta; enviar para clientes exige verificar o domínio | doc | 2026-12-23 https://resend.com/docs/knowledge-base/403-error-resend-dev-domain |
+| Google: o `sub` é único, nunca muda e nunca é reutilizado; o `email` pode mudar e não deve ser o identificador da conta | doc | 2026-12-23 https://developers.google.com/identity/openid-connect/openid-connect |
+| Google só é autoridade sobre o e-mail quando ele termina em `@gmail.com` ou o token traz `hd` (Google Workspace); fora disso, `email_verified` pode ser `true` mesmo que a posse do e-mail tenha mudado | doc | 2026-12-23 https://developers.google.com/identity/gsi/web/guides/verify-google-id-token |
+| O ID token do Google vale só com assinatura do Google, `aud` igual ao client ID, `iss` igual a `accounts.google.com` ou `https://accounts.google.com` e `exp` no futuro; o `verify_oauth2_token` do Python não confere o `iss` | doc | 2026-12-23 https://developers.google.com/identity/gsi/web/guides/verify-google-id-token |
+| Sentry: `traces_sample_rate` amostra só os traces; os erros vão todos (`sample_rate` padrão 1.0) | doc | 2026-12-23 https://docs.sentry.io/platforms/python/configuration/sampling/ |
+| Sentry, por padrão, envia IP, dados do usuário, cookies, corpo das requisições, variáveis locais e parâmetros de SQL; cada item é desligado pela opção `data_collection` | doc, test | 2026-12-23 https://docs.sentry.io/platforms/python/data-management/data-collected/; `backend/tests/integration/test_errors.py::test_logs_enviados_ao_sentry_saem_sem_dados_pessoais` |
+| Plano grátis do Sentry (Developer): 1 usuário, 5 mil erros e 5 milhões de spans por mês, sem pagamento por uso | doc | 2026-12-23 https://sentry.io/pricing/ |
+| Plano grátis do UptimeRobot: 50 monitores, checagem a cada 5 min, uso comercial permitido; HTTP 2xx/3xx conta como no ar, timeout padrão de 30 s e até 3 novas tentativas antes de marcar fora do ar | doc | 2026-12-23 https://uptimerobot.com/pricing/ e https://help.uptimerobot.com/en/articles/11358466-how-to-debug-a-monitor-showing-as-down-in-uptimerobot |
+| Plano grátis do UptimeRobot manda e-mail quando o monitor cai e quando volta (NFR-09) | assumed | blocks: Answers Q11 - nenhuma página oficial diz se o e-mail está no plano grátis (tentadas https://uptimerobot.com/pricing/, https://uptimerobot.com/pricing.md e a central de ajuda) |
+| Backblaze B2 e Cloudflare R2: 10 GB grátis e API compatível com S3 (endpoint + chaves de acesso) | doc | 2026-12-23 https://www.backblaze.com/cloud-storage/pricing, https://www.backblaze.com/docs/cloud-storage-s3-compatible-api, https://developers.cloudflare.com/r2/pricing/, https://developers.cloudflare.com/r2/api/s3/api/ |
+| Para apagar backups antigos: o B2 guarda versões antigas sempre e só aceita regra de ciclo de vida pelo console ou pela API nativa; o R2 não tem versionamento e aceita regra de ciclo de vida pela API S3 | doc | 2026-12-23 https://www.backblaze.com/docs/cloud-storage-s3-compatible-api-bucket-versions e https://developers.cloudflare.com/r2/api/s3/api/ |
 
 ---
 
@@ -79,7 +101,9 @@ Barbearias pequenas e médias agendam pelo WhatsApp e pelo caderno. Perdem horá
 | Painel do barbeiro | Atualiza por polling a cada 30 s | Simplificação aceita (D8) | y |
 | Prévia do link | FastAPI devolve `index.html` com meta tags Open Graph preenchidas em `/{slug}` | Prévia no WhatsApp sem servidor Node (D9) | y |
 
-**Open questions:** none - all resolved or logged above.
+**Open questions:**
+
+- Q11 (blocks NFR-09 apenas): o plano grátis do UptimeRobot manda e-mail quando o monitor cai e quando volta? Resolvida na T69, que derruba a API em produção e confere o e-mail; se não chegar, o alerta vai por outro canal do plano grátis (ex.: Discord).
 
 ---
 
@@ -97,6 +121,9 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 - Q8 Cancelamento após o início (cliente recebe 409; o barbeiro marca concluído ou no-show): "Confirmo (Recomendado)" - criteria CAN-02, CAN-09
 - Q9 Efeito da suspensão (página pública mostra "Barbearia indisponível" e recusa novos agendamentos; agendamentos já marcados continuam; dono e barbeiros seguem no painel; reativar volta ao normal): "Página fora, painel aberto (Recomendado)" - criteria ADM-02
 - Q10 O que nunca pode acontecer (lista de 14 itens proposta): "Aprovo a lista (Recomendado)" - criteria AUTH-02, AUTH-03, AUTH-05, AUTH-07, AUTH-08, AUTH-09, AUTH-10, AUTH-11, ADM-01, AGD-05, AGD-11, NFR-01, CAN-02, CAN-09, NOT-04, NOT-07, NFR-03, NFR-04, NFR-08, LGPD-01, TEN-03 (Must never N1–N14)
+- Q11 Alerta por e-mail do UptimeRobot no plano grátis (nenhuma página oficial confirma): "Conferir na T69 (Recomendado)" - criteria NFR-09; Open questions Q11
+- Q12 Login com Google num e-mail que não é do Google (`email_verified` só é confiável para `@gmail.com` ou com `hd`): "Vincular só se confiável (Recomendado)" - criteria AUTH-12, AUTH-14; Must never N15
+- Q13 Limite do plano grátis do Resend (100 e-mails/dia, 3.000/mês): "Grátis no início, plano pago ao crescer (Recomendado)" - AD-016; criteria NOT-05
 
 ## User Stories
 
@@ -208,8 +235,9 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 9. **AUTH-09** IF um usuário acessa recurso de outra barbearia THEN o sistema SHALL responder 404.
 10. **AUTH-10** WHILE o usuário é barbeiro o sistema SHALL negar acesso ao faturamento da casa, a dados de outros barbeiros e às configurações.
 11. **AUTH-11** The admin da plataforma SHALL ter acesso negado a dados pessoais de clientes.
-12. **AUTH-12** WHEN o usuário entra com Google THEN o sistema SHALL vincular a identidade Google à conta com o mesmo e-mail verificado, ou criar uma conta nova quando não existir.
+12. **AUTH-12** WHEN o usuário entra com Google THEN o sistema SHALL identificar a conta pelo `sub` do Google, vincular a identidade à conta com o mesmo e-mail quando o e-mail termina em `@gmail.com` ou o token traz `hd`, e criar uma conta nova quando não existir conta com esse e-mail.
 13. **AUTH-13** WHEN o dono ou barbeiro entra com e-mail e senha corretos THEN o sistema SHALL autenticá-lo comparando com o hash argon2id armazenado.
+14. **AUTH-14** IF o e-mail do login com Google já pertence a uma conta e não termina em `@gmail.com` nem traz `hd` THEN o sistema SHALL exigir o código OTP enviado a esse e-mail antes de vincular a identidade Google à conta.
 
 **Independent Test**: Dono da barbearia A tenta GET de agendamento da barbearia B → 404; consulta direta no banco com o role da aplicação e `barbearia_id` de A não retorna linhas de B.
 
@@ -482,6 +510,7 @@ Perguntas da migração do plano (2026-12-23), respondidas pelo usuário:
 | AUTH-11 | P1: Autenticação | Tasks | Pending |
 | AUTH-12 | P1: Autenticação | Tasks | Pending |
 | AUTH-13 | P1: Autenticação | Tasks | Pending |
+| AUTH-14 | P1: Autenticação | Tasks | Pending |
 | NOT-01 | P1: Notificações | Tasks | Pending |
 | NOT-02 | P1: Notificações | Tasks | Pending |
 | NOT-03 | P1: Notificações | Tasks | Pending |
